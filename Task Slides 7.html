@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 7: Pivot Tables & Pivot Charts | upGradX</title>
+  <style>
+    :root {
+      --primary: #001a9c;
+      --primary-dark: #001066;
+      --accent: #ff6b00;
+      --bg: #f4f6fa;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --code-bg: #0f172a;
+      --code-text: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--primary-dark); color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--accent); z-index: 10; }
+    .brand-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .badge { background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .deck-container { flex: 1; display: flex; position: relative; overflow: hidden; }
+    nav.sidebar { width: 320px; background: #fff; border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .nav-header { padding: 16px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .nav-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
+    .nav-item:hover { background: #f8fafc; color: var(--primary); }
+    .nav-item.active { background: #eef2ff; border-left: 4px solid var(--primary); font-weight: 600; color: var(--primary); }
+    main.viewport { flex: 1; padding: 24px; overflow-y: auto; display: flex; justify-content: center; }
+    .slide-card { max-width: 960px; width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 32px; border: 1px solid var(--border); display: none; }
+    .slide-card.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .topic-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.7rem; color: var(--primary-dark); margin-bottom: 12px; }
+    h2 { font-size: 1.25rem; color: #1e293b; margin: 20px 0 10px 0; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    p { line-height: 1.6; margin-bottom: 14px; font-size: 0.95rem; }
+    .meta-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .analogy-box { background: #fffbeb; border-left: 4px solid var(--warning); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .task-container { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .task-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: #fff; }
+    .task-card.demo { border-left: 5px solid var(--primary); background: #fafbff; }
+    .task-card.learner { border-left: 5px solid var(--accent); }
+    .task-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .task-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .task-tag.instructor { background: var(--primary); color: #fff; }
+    .task-tag.independent { background: var(--accent); color: #fff; }
+    .formula-tag { background: #0f172a; color: #38bdf8; font-family: Courier, monospace; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; display: inline-block; margin: 4px 0; }
+    .code-snippet { background: var(--code-bg); color: var(--code-text); padding: 10px 14px; border-radius: 6px; font-family: Courier, monospace; font-size: 0.85rem; margin: 8px 0; overflow-x: auto; }
+    details { margin-top: 10px; cursor: pointer; }
+    details summary { font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+    details p { font-size: 0.85rem; color: #334155; margin-top: 8px; background: #f1f5f9; padding: 10px; border-radius: 4px; }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .kbd { background: #e2e8f0; border-radius: 3px; padding: 2px 5px; font-size: 0.8rem; font-family: monospace; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">
+      upGradX <span>|</span> HUL Executive Sales Analytics Cohort
+      <span class="badge">Day 7 of 10</span>
+    </div>
+    <div style="font-size: 0.85rem; opacity: 0.9;">
+      Focus: <span class="kbd">Pivot Tables, Calculated Fields & Pivot Charts</span>
+    </div>
+  </header>
+
+  <div class="deck-container">
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-header">Day 7 Modules</div>
+      <div class="nav-item active" onclick="showSlide(0)">0. Architecture & Overview</div>
+      <div class="nav-item" onclick="showSlide(1)">1. Pivot Table Foundations (Tasks 1-3)</div>
+      <div class="nav-item" onclick="showSlide(2)">2. Value Field Settings (Tasks 4-6)</div>
+      <div class="nav-item" onclick="showSlide(3)">3. Percentage Distribution (Tasks 7-9)</div>
+      <div class="nav-item" onclick="showSlide(4)">4. Date Dimension Grouping (Tasks 10-12)</div>
+      <div class="nav-item" onclick="showSlide(5)">5. Difference & Running Totals (Tasks 13-15)</div>
+      <div class="nav-item" onclick="showSlide(6)">6. Calculated Fields (Tasks 16-18)</div>
+      <div class="nav-item" onclick="showSlide(7)">7. Core Pivot Charts (Tasks 19-21)</div>
+      <div class="nav-item" onclick="showSlide(8)">8. Dual-Axis Combo Charts (Tasks 22-24)</div>
+      <div class="nav-item" onclick="showSlide(9)">9. Day 7 Capstone Deliverable (Task 25)</div>
+    </nav>
+
+    <main class="viewport">
+      <!-- Slide 0: Executive Overview -->
+      <div class="slide-card active" id="slide-0">
+        <span class="topic-tag">Executive Overview</span>
+        <h1>Day 7: Multi-Dimensional Pivot Engines & Executive Visuals</h1>
+        <div class="meta-box">
+          <p><strong>The Corporate Challenge:</strong> Manual summary tables with formulas work for static reporting, but C-suite reviews require exploratory agility. If an Executive Vice President asks, <em>"How does Kirana off-take in South Zone compare against Modern Trade in North Zone across each month?"</em>, re-writing dozens of SUMIFS formulas during a live meeting is impossible.</p>
+          <p><strong>The Solution:</strong> Pivot Tables allow you to aggregate tens of thousands of transaction records in seconds, reshape hierarchies with drag-and-drop ease, engineer dynamic calculated margins, and link directly to interactive Pivot Charts.</p>
+        </div>
+        <h2>Day 7 Learning Trajectory</h2>
+        <p>You will execute 25 hands-on modeling and visualization tasks utilizing <span class="kbd">Primary_Sales</span> and <span class="kbd">Secondary_Sales</span>, culminating in a dynamic Commercial Pivot Engine.</p>
+      </div>
+
+      <!-- Slide 1: Pivot Table Foundations -->
+      <div class="slide-card" id="slide-1">
+        <span class="topic-tag">Sub-Topic 1: Pivot Fundamentals</span>
+        <h1>Pivot Table Architecture: Rows, Columns, Values & Filters</h1>
+        <p><strong>Definition:</strong> An interactive data summarization engine that automatically sorts, counts, totals, or averages data stored in a table, displaying the results in a cross-tabulated matrix.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A Rubik's Cube: the core data stays identical, but you rotate the faces to inspect the cube by Color (Category), Row (Zone), or Column (Channel).
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Commercial leadership needs an instant breakdown of physical volume and gross revenue across the 4 major categories without manually writing cell formulas.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 1 (Instructor Walkthrough): Creating the Core Category Pivot</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Insert a Pivot Table from <span class="kbd">Primary_Sales</span> onto a new sheet named <span class="kbd">Pivot_Engine</span>. Place <span class="kbd">category</span> in Rows, and summarize both <span class="kbd">billed_cases</span> and <span class="kbd">billed_value_inr</span> in Values.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Click inside 'Primary_Sales' table.<br>2. Insert &rarr; PivotTable &rarr; New Worksheet &rarr; Name sheet 'Pivot_Engine'.<br>3. Drag 'category' to Rows area.<br>4. Drag 'billed_cases' to Values (defaults to Sum).<br>5. Drag 'billed_value_inr' to Values (defaults to Sum).<br>6. Format Values as Currency (₹) and Cases as standard numbers with thousands separators.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 2 (Learner Practice): Channel Contribution Matrix</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In the Pivot Table, drag <span class="kbd">channel_type</span> into the Columns area. Observe how revenue splits between General Trade (GT) and Hybrid (GT+MT) across each category.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Creates a 2-dimensional cross-tabulation showing category performance across distribution channels with dynamic row and column grand totals.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 3 (Learner Practice): Applying Global Report Filters</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Drag <span class="kbd">zone</span> into the Filters area of your Pivot Table. Filter the view to examine performance specifically for <strong>"North"</strong> Zone.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>The entire table recalibrates instantly to show only North Zone revenue and cases without altering the underlying dataset.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Value Field Settings -->
+      <div class="slide-card" id="slide-2">
+        <span class="topic-tag">Sub-Topic 2: Summarization Modes</span>
+        <h1>Value Field Settings: SUM, COUNT, AVERAGE & Structuring</h1>
+        <p><strong>Definition:</strong> Configuring the mathematical aggregation function applied to the values area (e.g., Sum of Sales vs. Count of Invoices vs. Average Invoice Size).</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A restaurant register report: knowing total cash collected (Sum), number of customers served (Count), and average ticket spend per table (Average).
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> High billed value could be driven by a few massive orders or thousands of tiny kirana replenishments. We need transaction count and average consignment value alongside total revenue.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 4 (Instructor Walkthrough): Triple-Metric Aggregation</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Add <span class="kbd">billed_value_inr</span> into the Values area three separate times. Configure: (1) <strong>Sum</strong> of Revenue, (2) <strong>Average</strong> Order Value, and (3) <strong>Count</strong> of Consignments.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Drag 'billed_value_inr' into Values three times.<br>2. Right-click the second instance &rarr; Summarize Values By &rarr; <strong>Average</strong>. Rename label to "Avg Order Value".<br>3. Right-click the third instance &rarr; Summarize Values By &rarr; <strong>Count</strong>. Rename label to "Order Count".<br>4. Format Average as ₹ Currency and Count as Number.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 5 (Learner Practice): Credit Term Metrics by Partner Tier</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Build a Pivot Table from <span class="kbd">Distributors</span>: Place <span class="kbd">city_tier</span> in Rows, and summarize Column J (<span class="kbd">credit_limit_lakhs</span>) using both <strong>Average</strong> and <strong>Max</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Reveals average and peak credit exposures per city tier, highlighting Tier 1 credit concentrations.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 6 (Learner Practice): Secondary Off-Take Outlets Billed</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Build a Pivot Table from <span class="kbd">Secondary_Sales</span>: Place <span class="kbd">retailer_segment</span> in Rows, and summarize <span class="kbd">outlets_billed</span> using <strong>Sum</strong> and <span class="kbd">secondary_value_inr</span> using <strong>Average</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Contrasts retail universe size across segments: Kirana Small has the largest outlet touchpoint count but a lower average order ticket than Modern Trade.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Percentage Distribution -->
+      <div class="slide-card" id="slide-3">
+        <span class="topic-tag">Sub-Topic 3: Relative Contribution</span>
+        <h1>Show Values As: % of Grand Total &amp; % of Column Total</h1>
+        <p><strong>Definition:</strong> Transforming absolute numeric totals into relative percentage contribution shares across rows, columns, or the grand total without writing formulas.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A national budget pie: knowing the military allocation is ₹6 Lakh Cr is informative, but knowing it represents 14% of the Total Federal Budget conveys strategic priority.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Directors need to evaluate category market mix: what exact percentage of total corporate sales does Biscuits represent, and does that share vary between East and West zones?
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 7 (Instructor Walkthrough): Revenue Contribution % Breakdown</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In your Category &times; Zone Pivot Table, add a second instance of <span class="kbd">billed_value_inr</span>. Configure it to display as <strong>% of Grand Total</strong>.</p>
+            <div class="code-snippet">Right Click Cell &rarr; Show Values As &rarr; % of Grand Total</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Drag 'billed_value_inr' into Values.<br>2. Right-click the new column &rarr; <strong>Show Values As</strong> &rarr; <strong>% of Grand Total</strong>.<br>3. Custom name header to "% Total Revenue".<br>4. Observe: Biscuits drives ~39.9% of company revenue, Snacks ~18.6%, Beverages ~7.6%, Health Foods ~3.7%.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 8 (Learner Practice): Channel Mix via % of Column Total</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Configure the value setting to <strong>% of Column Total</strong> in a Category &times; Channel matrix. Evaluate what share of Modern Trade is driven by Health Foods versus General Trade.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Shows the category mix inside each channel independently: Modern Trade carries a significantly higher proportion of Health Foods than General Trade.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 9 (Learner Practice): Secondary Retailer Segment Share</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Secondary_Sales</span>, create a Pivot Table of <span class="kbd">retailer_segment</span> vs. <span class="kbd">secondary_value_inr</span> shown as <strong>% of Grand Total</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Kirana Small (~29.0%) and Kirana Medium (~27.3%) together dominate off-take, totaling over 56% of retail movement.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Date Dimension Grouping -->
+      <div class="slide-card" id="slide-4">
+        <span class="topic-tag">Sub-Topic 4: Time Dimensions</span>
+        <h1>Date Dimension Grouping: Months, Quarters & Fiscal Trends</h1>
+        <p><strong>Definition:</strong> Grouping individual daily transaction timestamps into higher-level chronological buckets (Months, Quarters, Years) to evaluate fiscal run-rates.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A fitness tracker: viewing your daily step counts summarized into weekly and monthly health progress charts.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Invoices arrive on individual days (e.g., April 1, April 20). Leadership conducts monthly and quarterly business reviews (Q1 vs. Q2 FY26) to assess growth momentum.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 10 (Instructor Walkthrough): Monthly Sales Run-Rate Pivot</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Create a Pivot Table with <span class="kbd">month_year</span> in Rows, <span class="kbd">category</span> in Columns, and <span class="kbd">billed_value_inr</span> in Values. Order rows chronologically from Apr-25 to Sep-25.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In a new Pivot Table, drag 'month_year' into Rows.<br>2. Drag 'category' into Columns.<br>3. Drag 'billed_value_inr' into Values.<br>4. Reorder months chronologically: Apr-25, May-25, Jun-25, Jul-25, Aug-25, Sep-25.<br>5. Observe seasonal build-up heading into festive Q2.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 11 (Learner Practice): Q2 Secondary Movement Trend</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>From <span class="kbd">Secondary_Sales</span>, build a Pivot Table of <span class="kbd">month_year</span> (Rows) vs. <span class="kbd">secondary_cases</span> (Values). Compare volume velocity across Jul-25, Aug-25, and Sep-25.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Shows steady monthly secondary case movement across the quarter (~12,600 to 12,800 transactions per month).</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 12 (Learner Practice): Return Incident Seasonality</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, build a pivot of return reasons grouped by return month to see if "Damaged in Transit" peaked during monsoon months (July/August).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Transit damage claims show elevation during heavy transit rainfall weeks in Q2.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: Difference & Running Totals -->
+      <div class="slide-card" id="slide-5">
+        <span class="topic-tag">Sub-Topic 5: Dynamic Variance</span>
+        <h1>Advanced Values: Difference From &amp; Running Totals</h1>
+        <p><strong>Definition:</strong> Calculating dynamic period-over-period variance (<span class="kbd">Difference From Previous</span>) or cumulative performance buildup (<span class="kbd">Running Total In</span>).</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A car odometer vs. speedometer: the speedometer shows your pace this minute (monthly revenue), while the odometer shows cumulative distance traveled toward the destination (Running Total).
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL leadership needs to track month-over-month revenue growth (MoM ₹ change) and cumulative fiscal revenue progression toward the annual target.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 13 (Instructor Walkthrough): Month-over-Month Revenue Variance</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In your Monthly Pivot Table, add a second instance of <span class="kbd">billed_value_inr</span>. Set Show Values As to <strong>Difference From</strong> &rarr; Base Field: <span class="kbd">month_year</span> &rarr; Base Item: <strong>(previous)</strong>.</p>
+            <div class="code-snippet">Show Values As &rarr; Difference From &rarr; Base Field: month_year &rarr; (previous)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Drag 'billed_value_inr' into Values.<br>2. Right-click &rarr; Show Values As &rarr; <strong>Difference From...</strong><br>3. Base Field: 'month_year', Base Item: '(previous)'.<br>4. Apr-25 shows blank (baseline); subsequent months display net INR expansion or contraction compared to the prior month.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 14 (Learner Practice): Percentage MoM Growth</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Configure a third instance of <span class="kbd">billed_value_inr</span> to display as <strong>% Difference From (previous)</strong> to track monthly growth rates.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Provides explicit monthly percentage growth indicators across categories.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 15 (Learner Practice): Cumulative Fiscal Revenue Build</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Add an instance of <span class="kbd">billed_value_inr</span> configured as <strong>Running Total In</strong> &rarr; Base Field: <span class="kbd">month_year</span> to show cumulative Q1-Q2 billing progression.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Displays revenue accumulating steadily from April through September to reach the ~₹171.8 Cr total.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Calculated Fields -->
+      <div class="slide-card" id="slide-6">
+        <span class="topic-tag">Sub-Topic 6: Custom Metrics</span>
+        <h1>Calculated Fields: In-Pivot Mathematical Engines</h1>
+        <p><strong>Definition:</strong> Formulas created inside a Pivot Table that compute new metrics using the sum of existing fields without adding columns to the source data table.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A car's onboard computer calculating Fuel Efficiency (km/L) on the fly by dividing total kilometers driven by total fuel consumed.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Packaging sizes vary across SKUs. We need an exact metric for <strong>Realized Price Per Case</strong> (<span class="kbd">billed_value_inr / billed_cases</span>) computed dynamically at every subtotal and grand total level.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 16 (Instructor Walkthrough): Creating Realized Case Price Field</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Pivot_Engine</span>, create a Calculated Field named <span class="kbd">Realized_Case_Price</span> defined as <span class="kbd">='billed_value_inr' / 'billed_cases'</span>.</p>
+            <div class="code-snippet">PivotTable Analyze &rarr; Fields, Items, & Sets &rarr; Calculated Field &rarr; ='billed_value_inr' / 'billed_cases'</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select any cell inside the Pivot Table.<br>2. PivotTable Analyze &rarr; <strong>Fields, Items, & Sets</strong> &rarr; <strong>Calculated Field</strong>.<br>3. Name: `Realized_Case_Price`.<br>4. Formula: `='billed_value_inr' / 'billed_cases'`.<br>5. Click Add, then OK.<br>6. Format column as Currency (₹, 2 decimals). Calculates weighted realization cleanly across categories.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 17 (Learner Practice): Payment Turnaround Variance Field</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Create a Calculated Field <span class="kbd">Net_Overdue_Days</span> defined as <span class="kbd">='actual_payment_days' - 'credit_days_terms'</span>. Analyze delinquency across distributor zones.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Calculates average overdue days per zone directly inside the pivot structure.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 18 (Learner Practice): Units Per Case Verification Field</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Create a Calculated Field <span class="kbd">Pack_Factor</span> defined as <span class="kbd">='billed_units' / 'billed_cases'</span>. Verify it evaluates to exactly 12 across all rows and totals.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Evaluates to 12.00 at every category subtotal and grand total, confirming master packing consistency.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Core Pivot Charts -->
+      <div class="slide-card" id="slide-7">
+        <span class="topic-tag">Sub-Topic 7: Visual Analytics</span>
+        <h1>Core Pivot Charts: Column, Bar &amp; Donut Visualizations</h1>
+        <p><strong>Definition:</strong> Dynamic charts linked directly to Pivot Tables that automatically adjust, filter, and rescale as the underlying pivot structure changes.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A live TV weather broadcast: satellite radar feeds graphical heat zones that update automatically as storm coordinates shift.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Leadership cannot digest raw pivot grids during 15-minute executive board briefings. They need visual charts that instantly communicate category ranking and zone contributions.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 19 (Instructor Walkthrough): Category Revenue Clustered Column Chart</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>From your Category &times; Zone Pivot Table, generate a <strong>Clustered Column Pivot Chart</strong>. Remove field buttons, add clean data labels, and format with corporate Navy styling.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Click inside Pivot Table.<br>2. Insert &rarr; PivotChart &rarr; <strong>Clustered Column</strong>.<br>3. Right-click any gray field button on chart &rarr; <strong>Hide All Field Buttons on Chart</strong>.<br>4. Format chart: Title "Q1-Q2 FY26 Revenue by Category & Zone", remove clutter, apply corporate palette.<br>5. Move chart cleanly alongside the pivot table.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 20 (Learner Practice): Channel Contribution Donut Chart</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Build a Pivot Chart displaying General Trade vs. GT+MT share of revenue formatted as a clean <strong>Donut Chart</strong> with percentage callout data labels.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Insert Donut Chart &rarr; Hide field buttons &rarr; Add Data Labels showing % share &rarr; Adjust donut hole size to 65%.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 21 (Learner Practice): Return Reason Horizontal Bar Chart</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>From <span class="kbd">Returns</span> pivot, build a <strong>Clustered Bar Chart</strong> ranking return reasons from largest financial loss to smallest.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Horizontal bar chart sorted descending immediately spotlights transit damage as the leading operational loss category.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 8: Dual-Axis Combo Charts -->
+      <div class="slide-card" id="slide-8">
+        <span class="topic-tag">Sub-Topic 8: Advanced Visuals</span>
+        <h1>Dual-Axis Combo Charts: Volume vs. Value Diagnostics</h1>
+        <p><strong>Definition:</strong> Combining two distinct chart types (e.g., Clustered Column and Line) across primary and secondary vertical axes to compare metrics with different scales (e.g., Lakhs of cases vs. Crores of rupees).</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A patient hospital chart plotting Body Temperature (left axis, 98-104°F) against Blood Pressure (right axis, 80-160 mmHg) over time.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Physical cases and revenue operate on completely different numerical scales. Plotting both on a single axis makes volume look like a flat zero line. We need dual axes to track whether volume growth drives revenue growth proportionally.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 22 (Instructor Walkthrough): Monthly Volume & Value Combo Chart</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Build a <strong>Combo Pivot Chart</strong> for monthly trends: <span class="kbd">billed_value_inr</span> on Primary Axis (Clustered Column) and <span class="kbd">billed_cases</span> on Secondary Axis (Line with Markers).</p>
+            <div class="code-snippet">Change Chart Type &rarr; Combo &rarr; Billed Value: Clustered Column | Billed Cases: Line (Check Secondary Axis)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select Monthly Pivot Table.<br>2. Insert &rarr; PivotChart &rarr; <strong>Combo</strong>.<br>3. Set 'Sum of billed_value_inr' &rarr; Clustered Column (Primary Axis).<br>4. Set 'Sum of billed_cases' &rarr; Line with Markers &rarr; Check <strong>Secondary Axis</strong> checkbox.<br>5. Format: Left axis in ₹ Crores, Right axis in Lakhs of Cases.<br>6. Result: An executive visual tracking volume-to-value correlation.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 23 (Learner Practice): Delinquent Invoices vs Value Combo</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Construct a Combo Chart across Zones showing Total Overdue Billed Value (Columns) alongside Count of Delinquent Orders (Line on Secondary Axis).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Surfaces whether overdue exposure in South Zone is driven by high order volume or a few high-ticket accounts.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 24 (Learner Practice): Retailer Segment Reach vs Value</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>From <span class="kbd">Secondary_Sales</span>, build a Combo Chart displaying Total Secondary Value (Columns) and Total Outlets Billed (Line on Secondary Axis) across Retailer Segments.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Illustrates the contrast between Kirana reach (wide coverage, small tickets) and Modern Trade reach (concentrated outlets, high volume).</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 9: Capstone Deliverable -->
+      <div class="slide-card" id="slide-9">
+        <span class="topic-tag">Capstone Verification</span>
+        <h1>Day 7 Capstone Deliverable: Multi-Dimensional Pivot Engine</h1>
+        <div class="meta-box">
+          <strong>Task 25: Master Commercial Pivot Engine Sign-off</strong><br>
+          Validate Day 7's multi-table pivot analytics architecture by confirming all 6 audit checkpoints below.
+        </div>
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px;">
+          <ul style="padding-left: 20px; line-height: 2.2;">
+            <li><strong>Audit Gate 1:</strong> Sheet <span class="kbd">Pivot_Engine</span> contains structured Pivot Tables summarizing Primary and Secondary operations.</li>
+            <li><strong>Audit Gate 2:</strong> Value field settings utilize explicit currency (₹) and case number formatting with zero raw decimal strings.</li>
+            <li><strong>Audit Gate 3:</strong> Percentage distribution is active, showing Biscuits driving ~39.9% of company revenue and Kirana Small/Medium driving over 56% of secondary off-take.</li>
+            <li><strong>Audit Gate 4:</strong> Calculated Field <span class="kbd">Realized_Case_Price</span> is configured and correctly computes weighted unit economics.</li>
+            <li><strong>Audit Gate 5:</strong> Monthly revenue progression is tracked with MoM Difference From and Running Total calculations.</li>
+            <li><strong>Audit Gate 6:</strong> At least two executive Pivot Charts (Category Clustered Column and Monthly Dual-Axis Combo) are formatted with clean styling and field buttons hidden.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <button class="btn btn-secondary" onclick="prevSlide()">&#8592; Previous</button>
+    <div style="font-size: 0.85rem; color: var(--text-muted);" id="slideIndicator">Module 1 of 10</div>
+    <button class="btn" onclick="nextSlide()">Next &#8594;</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const navItems = document.querySelectorAll('.nav-item');
+    const indicator = document.getElementById('slideIndicator');
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      navItems[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      navItems[currentSlide].classList.add('active');
+      indicator.innerText = `Module ${currentSlide + 1} of ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>

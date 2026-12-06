@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 1: HUL National Sales Audit & Data Triage | upGradX</title>
+  <style>
+    :root {
+      --primary: #001a9c;
+      --primary-dark: #001066;
+      --accent: #ff6b00;
+      --bg: #f4f6fa;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #d97706;
+      --code-bg: #0f172a;
+      --code-text: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--primary-dark); color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--accent); z-index: 10; }
+    .brand-title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; }
+    .badge { background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .deck-container { flex: 1; display: flex; position: relative; overflow: hidden; }
+    nav.sidebar { width: 300px; background: #fff; border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .nav-header { padding: 16px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .nav-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+    .nav-item:hover { background: #f8fafc; color: var(--primary); }
+    .nav-item.active { background: #eef2ff; border-left: 4px solid var(--primary); font-weight: 600; color: var(--primary); }
+    main.viewport { flex: 1; padding: 24px; overflow-y: auto; display: flex; justify-content: center; }
+    .slide-card { max-width: 950px; width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 32px; border: 1px solid var(--border); display: none; }
+    .slide-card.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .topic-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.8rem; color: var(--primary-dark); margin-bottom: 12px; }
+    h2 { font-size: 1.3rem; color: #1e293b; margin: 20px 0 10px 0; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    p { line-height: 1.6; margin-bottom: 14px; font-size: 0.95rem; }
+    .meta-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .analogy-box { background: #fffbeb; border-left: 4px solid var(--warning); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .task-container { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .task-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: #fff; }
+    .task-card.demo { border-left: 5px solid var(--primary); background: #fafbff; }
+    .task-card.learner { border-left: 5px solid var(--accent); }
+    .task-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .task-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .task-tag.instructor { background: var(--primary); color: #fff; }
+    .task-tag.independent { background: var(--accent); color: #fff; }
+    .code-snippet { background: var(--code-bg); color: var(--code-text); padding: 10px 14px; border-radius: 6px; font-family: Courier, monospace; font-size: 0.85rem; margin: 8px 0; overflow-x: auto; }
+    details { margin-top: 10px; cursor: pointer; }
+    details summary { font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+    details p { font-size: 0.85rem; color: #334155; margin-top: 8px; background: #f1f5f9; padding: 10px; border-radius: 4px; }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .kbd { background: #e2e8f0; border-radius: 3px; padding: 2px 5px; font-size: 0.8rem; font-family: monospace; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">
+      upGradX <span>|</span> HUL Executive Sales Analytics Cohort
+      <span class="badge">Day 1 of 10</span>
+    </div>
+    <div style="font-size: 0.85rem; opacity: 0.9;">
+      Dataset: <span class="kbd">HULFOODS & BEVERAGES CO. (Q2 FY26)</span>
+    </div>
+  </header>
+
+  <div class="deck-container">
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-header">Day 1 Learning Modules</div>
+      <div class="nav-item active" onclick="showSlide(0)">0. Case Brief & Architecture</div>
+      <div class="nav-item" onclick="showSlide(1)">1. Interface & Tabs (Tasks 1-3)</div>
+      <div class="nav-item" onclick="showSlide(2)">2. QAT Customization (Tasks 4-6)</div>
+      <div class="nav-item" onclick="showSlide(3)">3. Single-Column Sorting (Tasks 7-9)</div>
+      <div class="nav-item" onclick="showSlide(4)">4. Multi-Level Sorting (Tasks 10-12)</div>
+      <div class="nav-item" onclick="showSlide(5)">5. Categorical Filtering (Tasks 13-15)</div>
+      <div class="nav-item" onclick="showSlide(6)">6. Advanced Number Filters (Tasks 16-18)</div>
+      <div class="nav-item" onclick="showSlide(7)">7. Strategic Find & Replace (Tasks 19-21)</div>
+      <div class="nav-item" onclick="showSlide(8)">8. Schema Key Harmonization (Tasks 22-24)</div>
+      <div class="nav-item" onclick="showSlide(9)">9. Day 1 Capstone Audit (Task 25)</div>
+    </nav>
+
+    <main class="viewport">
+      <!-- Slide 0: Executive Case Brief -->
+      <div class="slide-card active" id="slide-0">
+        <span class="topic-tag">Enterprise Context</span>
+        <h1>Executive Case Brief: HUL Foods & Beverages Co.</h1>
+        <div class="meta-box">
+          <p><strong>The Corporate Setting:</strong> HUL Foods & Beverages Co. is a ₹1,200 Cr ARR commercial entity distributing 22 core SKUs across 800 distributors, 50 metropolitan cities, and over 4 lakh retail kiranas.</p>
+          <p><strong>The Operational Crisis:</strong> Q2 FY26 national sales performance exhibits regional margin variances, delayed distributor collections, and trapped channel stock. You have been provided the raw corporate data export containing 8 core operational sheets.</p>
+        </div>
+        <h2>Day 1 Mission Deliverable</h2>
+        <p>Before advanced financial modeling or dashboard visualizations can occur, the raw enterprise dump must undergo rigorous audit, hygiene check, structural triage, and error harmonization. You will resolve dirty keys, isolate peak and distressed distributors, and prepare the dataset for Days 2–10.</p>
+      </div>
+
+      <!-- Slide 1: Interface & Tabs -->
+      <div class="slide-card" id="slide-1">
+        <span class="topic-tag">Sub-Topic 1: Navigation & Architecture</span>
+        <h1>Excel Interface, Formula Bar & Multi-Sheet Architecture</h1>
+        <p><strong>Definition:</strong> The Excel operational interface consists of the Ribbon hierarchy, Worksheet Tabs representing relational entities, and the Name Box/Formula Bar for precision range selection and audit.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Think of an FMCG central warehouse. The Ribbon is the mechanized control crane; Worksheet Tabs are separate storage bays (Biscuits bay, Invoices bay, Returns bay); the Name Box is the exact RFID aisle-bin coordinate.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Analysts receiving warehouse ERP exports often make blind calculation errors because they cannot quickly confirm table dimensions, verify data boundaries, or cross-navigate between transaction logs and master records.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 1 (Instructor Walkthrough): Workbook Dimensionality Audit</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Navigate to the <span class="kbd">Primary_Sales</span> sheet. Determine the precise record boundary without manual scrolling, inspect the formula bar, and identify total transaction count.</p>
+            <div class="code-snippet">Press CTRL + DOWN ARROW from A1 | Press CTRL + SHIFT + RIGHT ARROW to highlight headers</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Open sheet 'Primary_Sales'.<br>2. Click on cell A1.<br>3. Press <span class="kbd">Ctrl + Down Arrow</span>. Notice the row counter stops at row 30,729 (30,728 transactions).<br>4. Press <span class="kbd">Ctrl + Right Arrow</span> to inspect the last column (Column S: 'actual_payment_days').</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 2 (Learner Practice): Audit Secondary Sales & Returns Footprint</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Navigate to the <span class="kbd">Secondary_Sales</span> sheet and the <span class="kbd">Returns</span> sheet. Use keyboard navigation shortcuts to extract exact row counts and confirm header column boundaries.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Secondary Sales spans 38,359 transaction rows across columns A to O. Returns contains 5,508 logged returns across columns A to I.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 3 (Learner Practice): Master Range Selection via Name Box</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Using only the <strong>Name Box</strong> (top left above Column A), instantly select the entire distributor master registry in <span class="kbd">Distributors</span> sheet without mouse dragging.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>In 'Distributors' sheet, click Name Box, type <span class="kbd">A1:M801</span>, and press Enter. The entire table of 800 distributors is instantly selected.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: QAT Customization -->
+      <div class="slide-card" id="slide-2">
+        <span class="topic-tag">Sub-Topic 2: Speed Optimization</span>
+        <h1>Customizing the Quick Access Toolbar (QAT)</h1>
+        <p><strong>Definition:</strong> The Quick Access Toolbar (QAT) is a persistent, customizable shortcut deck located above or below the Ribbon, providing 1-click execution for repetitive data operations.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A professional surgeon doesn't search through cabinets during surgery; high-frequency scalpels and forceps are placed on the magnetic tray directly within arm's reach.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Commercial FMCG analysts parse tens of thousands of rows daily. Clicking across 5 different ribbon menus to filter, sort, and freeze panes wastes 15–20 minutes per working session.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 4 (Instructor Walkthrough): Pinning Core Data Ops to QAT</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Add <strong>AutoFilter</strong>, <strong>Sort Ascending/Descending</strong>, and <strong>Freeze Panes</strong> to the Quick Access Toolbar and demonstrate 1-click access.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Click the drop-down arrow on the top QAT bar.<br>2. Select 'More Commands'.<br>3. From 'Choose commands from', select 'Data Tab'.<br>4. Add 'Filter' and 'Sort'. Then add 'Freeze Panes' from the View Tab.<br>5. Notice their persistent availability regardless of active tab.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 5 (Learner Practice): Operationalizing Freeze Panes via QAT</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In the <span class="kbd">Primary_Sales</span> sheet, use your newly added QAT command to lock Header Row 1 so that column titles remain visible when scrolling to row 25,000.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select cell A2 or Row 2 -> Click QAT Freeze Panes -> Choose 'Freeze Top Row' (or press Alt + W + F + R). Scroll down to verify row 1 persists.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 6 (Learner Practice): Locking Dimensions in SKU Master</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Navigate to <span class="kbd">SKU_Master</span>. Apply Freeze Panes such that both the Header Row AND the First Two Columns (`sku_code`, `sku_name`) remain frozen during horizontal scrolling.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select cell C2 -> Access Freeze Panes via QAT -> Click 'Freeze Panes'. Scroll right to verify Columns A & B remain pinned.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Single Column Sorting -->
+      <div class="slide-card" id="slide-3">
+        <span class="topic-tag">Sub-Topic 3: Outlier & Priority Triage</span>
+        <h1>Single-Column Priority Sorting (Volume & Value Triage)</h1>
+        <p><strong>Definition:</strong> Rearranging an entire dataset based on the values of a single numeric or text field while maintaining relational row integrity.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Sorting boarding passes at the airport gate by seat row number so passengers enter in an orderly sequence.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Identifying top-billing commercial invoice line items to recognize high-revenue movements versus long-tail, low-value shipments that increase logistics friction.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 7 (Instructor Walkthrough): Isolating Peak Revenue Invoices</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, sort the entire 30,728-row table by <span class="kbd">billed_value_inr</span> descending to isolate the largest corporate consignments.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Click any single cell inside column Q ('billed_value_inr').<br>2. DO NOT highlight the column (to avoid breaking table integrity).<br>3. Click Data -> Sort Z to A (Descending).<br>4. Observe the highest billing line items appearing at the top.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 8 (Learner Practice): Isolating Worst-Case Transit Spoilage</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span> sheet, sort the dataset by <span class="kbd">return_cases</span> descending. Identify the single largest stock return incident recorded in Q2.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Sort Column F ('return_cases') Z to A. The top return incidents reach 75-100 cases, with corresponding values and reasons clearly surfaced.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 9 (Learner Practice): Audit Highest Credit Risk Exposure</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span> sheet, sort by <span class="kbd">credit_limit_lakhs</span> descending to surface the top 10 most heavily financed partner accounts.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Sort Column J ('credit_limit_lakhs') descending. Accounts with limits exceeding ₹13.0+ Lakhs are instantly clustered at the top.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Multi-Level Sorting -->
+      <div class="slide-card" id="slide-4">
+        <span class="topic-tag">Sub-Topic 4: Hierarchical Structuring</span>
+        <h1>Multi-Tier Hierarchical Sorting (Zone &rarr; Category &rarr; Value)</h1>
+        <p><strong>Definition:</strong> Organizing data records sequentially across multiple columns using nested ordering logic (Primary, Secondary, and Tertiary keys).</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A national postal service sorting mail: first by State, then by City, then by Postal Pincode.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> National Sales Directors need to review performance within operational command structures: which categories generate the highest billed revenue inside each specific geographic zone?
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 10 (Instructor Walkthrough): Nested Commercial Hierarchy</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, configure a 3-tier sort: Level 1 by <strong>zone</strong> (A to Z), Level 2 by <strong>category</strong> (A to Z), Level 3 by <strong>billed_value_inr</strong> (Largest to Smallest).</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select any cell inside Primary_Sales.<br>2. Click Data -> Sort.<br>3. Level 1: Column 'zone', Order: A to Z.<br>4. Click 'Add Level'. Level 2: Column 'category', Order: A to Z.<br>5. Click 'Add Level'. Level 3: Column 'billed_value_inr', Order: Largest to Smallest.<br>6. Press OK.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 11 (Learner Practice): Geographic Partner Tenure Audit</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, construct a multi-level sort: Primary sort by <strong>state</strong> (A to Z), Secondary sort by <strong>city_tier</strong> (A to Z), and Tertiary sort by <strong>tenure_years</strong> (Largest to Smallest).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Data -> Sort -> Level 1: state (A-Z) -> Level 2: city_tier (A-Z) -> Level 3: tenure_years (Descending). Evaluates senior distributors by market tier.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 12 (Learner Practice): Promotional Scheme Budget Prioritization</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Trade_Schemes</span>, sort by <strong>category</strong> (A to Z), then by <strong>scheme_cost_inr</strong> (Largest to Smallest) to surface the most expensive marketing commitments per category.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Surfaces high-outlay schemes such as large volume discounts and BOGO drives directly at the top of Biscuits, Snacks, Beverages, and Health Foods.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: Categorical Filtering -->
+      <div class="slide-card" id="slide-5">
+        <span class="topic-tag">Sub-Topic 5: Precision Subsetting</span>
+        <h1>Applying AutoFilters & Categorical Subsetting</h1>
+        <p><strong>Definition:</strong> AutoFilters isolate specific subsets of transactional data meeting qualitative categorical criteria while hiding non-qualifying records.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Using search filters on an e-commerce grocery app to show only 'Organic Beverages' under a specific brand.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Trade marketing teams must monitor modern trade performance in Tier-1 metros independently of traditional kirana general trade.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 13 (Instructor Walkthrough): Isolating Modern Trade in North Zone</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, apply filters to display only transactions originating from <strong>North Zone</strong> for the <strong>GT+MT</strong> channel in the <strong>Biscuits</strong> category.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Click inside Primary_Sales -> Press <span class="kbd">Ctrl + Shift + L</span> to toggle filters.<br>2. Click drop-down on 'zone' -> Uncheck All -> Select 'North'.<br>3. Click drop-down on 'channel_type' -> Select 'GT+MT'.<br>4. Click drop-down on 'category' -> Select 'Biscuits'.<br>5. Check status bar at bottom left to observe filtered record count.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 14 (Learner Practice): Triage Transit Damage in Return Logs</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span> sheet, filter for records where <span class="kbd">return_reason</span> equals <strong>'Damaged in Transit'</strong> and <span class="kbd">approved_status</span> equals <strong>'Approved'</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Filter Column H ('Damaged in Transit') and Column I ('Approved'). Verifies company liability for transit losses.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 15 (Learner Practice): Identify Dormant ASM Field Supervisions</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, filter for distributors whose <span class="kbd">last_asm_visit_days_ago</span> is greater than <strong>60 days</strong> in <strong>Tier 2</strong> cities.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Filter city_tier for 'Tier 2', then apply Number Filter -> Greater Than -> 60 on 'last_asm_visit_days_ago' to isolate unattended distributor relationships.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Advanced Number Filters -->
+      <div class="slide-card" id="slide-6">
+        <span class="topic-tag">Sub-Topic 6: Advanced Conditions</span>
+        <h1>Advanced Numeric Thresholds & Custom Filters</h1>
+        <p><strong>Definition:</strong> Applying quantitative logic operators (Between, Above Average, Top 10%, Greater Than) to surface statistical outliers directly within Excel tables.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A quality inspection laser scanning packaged snack boxes on a conveyor belt and rejecting anything under 190 grams or over 210 grams.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL benchmark metrics mandate that payment turnaround must not severely exceed credit days. We must isolate overdue invoices threatening working capital liquidity.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 16 (Instructor Walkthrough): Isolating Delayed Invoice Collections</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, use a custom number filter to identify high-value invoices with <span class="kbd">actual_payment_days</span> greater than 30 days and <span class="kbd">billed_value_inr</span> &gt; ₹1,00,000.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. On 'actual_payment_days', click Filter -> Number Filters -> Greater Than -> 30.<br>2. On 'billed_value_inr', click Filter -> Number Filters -> Greater Than -> 100000.<br>3. Inspect high-exposure receivables requiring immediate field credit intervention.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 17 (Learner Practice): Top 5% Consignments by Volume</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, clear existing filters and apply a <strong>Top 10...</strong> filter on <span class="kbd">billed_cases</span> configured to display the <strong>Top 5 Percent</strong> of order consignments.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Click Filter on billed_cases -> Number Filters -> Top 10... -> Switch 'Items' dropdown to 'Percent', set value to 5. Shows the heaviest bulk orders.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 18 (Learner Practice): Above-Average Demography Targeting</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">City_Demographics</span> sheet, filter <span class="kbd">per_capita_fmcg_spend_inr</span> for <strong>Above Average</strong> spend markets.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Number Filters -> Above Average. Instantly subsets affluent consumer markets (e.g., Delhi, Mumbai, Bengaluru) driving premium product lines.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Systematic Find & Replace -->
+      <div class="slide-card" id="slide-7">
+        <span class="topic-tag">Sub-Topic 7: Data Hygiene</span>
+        <h1>Systematic Find & Replace: Entity Defect Remediation</h1>
+        <p><strong>Definition:</strong> Programmatically locating exact textual patterns across cells or sheets and substituting them with standardized corporate naming conventions.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A publishing editor executing a global find-and-replace to correct a recurring misspelled author name across an entire book draft.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> An upstream ERP script executed an erroneous text replacement: the column header representing brand name was globally renamed to `HULand` instead of `Brand`! This breaks relational joins and reporting pivots.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 19 (Instructor Walkthrough): Repairing Corrupted Header Naming</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Locate the corrupted column header <span class="kbd">HULand</span> in <span class="kbd">Primary_Sales</span> and <span class="kbd">Secondary_Sales</span> and standardize it back to corporate standard <span class="kbd">brand</span>.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales, press <span class="kbd">Ctrl + F</span> to open Find.<br>2. Search for 'HULand'. Notice cell L1.<br>3. Replace cell value with 'brand'.<br>4. Repeat for Secondary_Sales cell I1.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 20 (Learner Practice): Standardizing Pack Size Strings</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span> and <span class="kbd">Primary_Sales</span>, use Find & Replace (<span class="kbd">Ctrl + H</span>) to ensure all lowercase 'gm' representations are strictly standardized to standard corporate notation 'g'.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Open Ctrl + H -> Find what: 'gm' -> Replace with: 'g' -> Click 'Match Case' to prevent accidental alterations -> Replace All.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 21 (Learner Practice): Stripping Warehouse Null Sentinels</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Secondary_Sales</span>, the cases column contains raw string text <span class="kbd">\N</span> exported by SQL databases for null sales. Replace all instances of <span class="kbd">\N</span> with numeric <span class="kbd">0</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select column L ('secondary_cases') -> Ctrl + H -> Find: '\N' -> Replace with: '0' -> Match entire cell contents -> Replace All (355 replacements made).</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 8: Schema Key Harmonization -->
+      <div class="slide-card" id="slide-8">
+        <span class="topic-tag">Sub-Topic 8: Relational Preparation</span>
+        <h1>Auditing & Harmonizing Relational Foreign Keys</h1>
+        <p><strong>Definition:</strong> Ensuring foreign key strings across transactional tables strictly match primary key strings in master dimensions.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Making sure your passport number on your airline boarding ticket matches the exact character prefix of your official passport document.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> The <span class="kbd">Returns</span> sheet records SKUs using prefix <span class="kbd">HUL-</span> (e.g., `HUL-BIS-001`), whereas <span class="kbd">SKU_Master</span> and <span class="kbd">Primary_Sales</span> utilize prefix <span class="kbd">BF-</span> (e.g., `BF-BIS-001`). If uncorrected, VLOOKUP will fail 100% of matches on Day 5!
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 22 (Instructor Walkthrough): Reconciling Returns SKU Keys</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In sheet <span class="kbd">Returns</span>, audit column D (<span class="kbd">sku_code</span>) and harmonize all 5,508 records from prefix <span class="kbd">HUL-</span> to corporate prefix <span class="kbd">BF-</span>.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Navigate to sheet 'Returns'.<br>2. Highlight Column D.<br>3. Press <span class="kbd">Ctrl + H</span>.<br>4. Find what: 'HUL-' | Replace with: 'BF-'.<br>5. Click 'Replace All'. Verify 5,508 records are successfully harmonized.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 23 (Learner Practice): Reconciling Returns Distributor Keys</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In sheet <span class="kbd">Returns</span>, column C contains distributor codes formatted as <span class="kbd">HUL-DST-</span>. Harmonize them to match the Master Distributor prefix <span class="kbd">BF-DST-</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Highlight Column C -> Ctrl + H -> Find: 'HUL-DST-' -> Replace with: 'BF-DST-' -> Replace All (5,508 records updated).</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 24 (Learner Practice): Trade Schemes Applicable SKU Realignment</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Trade_Schemes</span> sheet, inspect column G (<span class="kbd">applicable_sku</span>). Replace all legacy prefixes so that every SKU key maps cleanly to <span class="kbd">SKU_Master</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>In Trade_Schemes, replace 'HUL-' with 'BF-' in Column G. 94 promotional scheme links are now preserved.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 9: Capstone Milestone -->
+      <div class="slide-card" id="slide-9">
+        <span class="topic-tag">Capstone Verification</span>
+        <h1>Day 1 Capstone Milestone Task</h1>
+        <div class="meta-box">
+          <strong>Task 25: Comprehensive National Ingestion Health-Check</strong><br>
+          Deliver the verified Day 1 Cleaned Master file by confirming all 5 audit gates below.
+        </div>
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px;">
+          <ul style="padding-left: 20px; line-height: 2;">
+            <li><strong>Audit Gate 1:</strong> Confirm <span class="kbd">Primary_Sales</span> contains exactly 30,728 transaction rows and Column L header is standardized to <span class="kbd">brand</span>.</li>
+            <li><strong>Audit Gate 2:</strong> Confirm <span class="kbd">Secondary_Sales</span> contains no raw <span class="kbd">\N</span> string values in Column L and header I is standardized to <span class="kbd">brand</span>.</li>
+            <li><strong>Audit Gate 3:</strong> Confirm <span class="kbd">Returns</span> has zero remaining <span class="kbd">HUL-</span> codes in both distributor and SKU columns.</li>
+            <li><strong>Audit Gate 4:</strong> Quick Access Toolbar is configured with AutoFilter, Sort, and Freeze Panes.</li>
+            <li><strong>Audit Gate 5:</strong> Freeze Panes is active on Row 1 across all 8 worksheets for high-velocity navigation.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <button class="btn btn-secondary" onclick="prevSlide()">&#8592; Previous</button>
+    <div style="font-size: 0.85rem; color: var(--text-muted);" id="slideIndicator">Module 1 of 10</div>
+    <button class="btn" onclick="nextSlide()">Next &#8594;</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const navItems = document.querySelectorAll('.nav-item');
+    const indicator = document.getElementById('slideIndicator');
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      navItems[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      navItems[currentSlide].classList.add('active');
+      indicator.innerText = `Module ${currentSlide + 1} of ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>

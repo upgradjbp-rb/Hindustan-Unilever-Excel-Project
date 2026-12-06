@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 4: Logical Operators & Decision Trees | upGradX</title>
+  <style>
+    :root {
+      --primary: #001a9c;
+      --primary-dark: #001066;
+      --accent: #ff6b00;
+      --bg: #f4f6fa;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --code-bg: #0f172a;
+      --code-text: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--primary-dark); color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--accent); z-index: 10; }
+    .brand-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .badge { background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .deck-container { flex: 1; display: flex; position: relative; overflow: hidden; }
+    nav.sidebar { width: 320px; background: #fff; border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .nav-header { padding: 16px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .nav-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
+    .nav-item:hover { background: #f8fafc; color: var(--primary); }
+    .nav-item.active { background: #eef2ff; border-left: 4px solid var(--primary); font-weight: 600; color: var(--primary); }
+    main.viewport { flex: 1; padding: 24px; overflow-y: auto; display: flex; justify-content: center; }
+    .slide-card { max-width: 960px; width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 32px; border: 1px solid var(--border); display: none; }
+    .slide-card.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .topic-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.7rem; color: var(--primary-dark); margin-bottom: 12px; }
+    h2 { font-size: 1.25rem; color: #1e293b; margin: 20px 0 10px 0; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    p { line-height: 1.6; margin-bottom: 14px; font-size: 0.95rem; }
+    .meta-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .analogy-box { background: #fffbeb; border-left: 4px solid var(--warning); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .task-container { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .task-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: #fff; }
+    .task-card.demo { border-left: 5px solid var(--primary); background: #fafbff; }
+    .task-card.learner { border-left: 5px solid var(--accent); }
+    .task-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .task-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .task-tag.instructor { background: var(--primary); color: #fff; }
+    .task-tag.independent { background: var(--accent); color: #fff; }
+    .formula-tag { background: #0f172a; color: #38bdf8; font-family: Courier, monospace; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; display: inline-block; margin: 4px 0; }
+    .code-snippet { background: var(--code-bg); color: var(--code-text); padding: 10px 14px; border-radius: 6px; font-family: Courier, monospace; font-size: 0.85rem; margin: 8px 0; overflow-x: auto; }
+    details { margin-top: 10px; cursor: pointer; }
+    details summary { font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+    details p { font-size: 0.85rem; color: #334155; margin-top: 8px; background: #f1f5f9; padding: 10px; border-radius: 4px; }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .kbd { background: #e2e8f0; border-radius: 3px; padding: 2px 5px; font-size: 0.8rem; font-family: monospace; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">
+      upGradX <span>|</span> HUL Executive Sales Analytics Cohort
+      <span class="badge">Day 4 of 10</span>
+    </div>
+    <div style="font-size: 0.85rem; opacity: 0.9;">
+      Focus: <span class="kbd">IF Statements, Boolean Logic & Credit Default Engine</span>
+    </div>
+  </header>
+
+  <div class="deck-container">
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-header">Day 4 Modules</div>
+      <div class="nav-item active" onclick="showSlide(0)">0. Day 4 Context & Business Rules</div>
+      <div class="nav-item" onclick="showSlide(1)">1. Binary Decision Logic (Tasks 1-3)</div>
+      <div class="nav-item" onclick="showSlide(2)">2. Multi-Tier Nested IFs (Tasks 4-6)</div>
+      <div class="nav-item" onclick="showSlide(3)">3. Compound Logic with AND (Tasks 7-9)</div>
+      <div class="nav-item" onclick="showSlide(4)">4. Flexible Logic with OR (Tasks 10-12)</div>
+      <div class="nav-item" onclick="showSlide(5)">5. Complex Policy: IF + AND + OR (Tasks 13-15)</div>
+      <div class="nav-item" onclick="showSlide(6)">6. Logic-Driven Data Cleaning (Tasks 16-18)</div>
+      <div class="nav-item" onclick="showSlide(7)">7. Rule-Based Subsetting & Sorting (Tasks 19-21)</div>
+      <div class="nav-item" onclick="showSlide(8)">8. Boolean Auditing & Checks (Tasks 22-24)</div>
+      <div class="nav-item" onclick="showSlide(9)">9. Day 4 Capstone Deliverable (Task 25)</div>
+    </nav>
+
+    <main class="viewport">
+      <!-- Slide 0: Executive Overview -->
+      <div class="slide-card active" id="slide-0">
+        <span class="topic-tag">Executive Overview</span>
+        <h1>Day 4: Logic Gates, Rule Engines & Credit Governance</h1>
+        <div class="meta-box">
+          <p><strong>The Corporate Context:</strong> HUL operates on strict commercial credit terms (15, 21, 30, and 45 days) across 800 distributors. When secondary sales slow down, distributors delay payments to the company, leading to cash flow lockups and bad debt.</p>
+          <p><strong>The Operational Requirement:</strong> Moving from basic arithmetic to automated policy enforcement. We must build logical decision trees that evaluate payment compliance, categorize accounts into operational tiers, and automate stop-shipment flags for chronic defaulters.</p>
+        </div>
+        <h2>Day 4 Learning Outcomes</h2>
+        <p>You will construct multi-level logical engines using <span class="kbd">IF</span>, <span class="kbd">AND</span>, and <span class="kbd">OR</span>, processing 30,728 transaction lines into operational action categories.</p>
+      </div>
+
+      <!-- Slide 1: Binary Decision Logic -->
+      <div class="slide-card" id="slide-1">
+        <span class="topic-tag">Sub-Topic 1: Fundamental IF</span>
+        <h1>The IF Function: Binary Business Decisions</h1>
+        <p><strong>Definition:</strong> Evaluates a logical test and returns one value if TRUE, and another value if FALSE: <span class="kbd">=IF(logical_test, [value_if_true], [value_if_false])</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> An automated toll plaza barrier: if your FASTag has sufficient balance, the barrier opens; if not, it stays down.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> The national credit manager needs an immediate binary classification for all 30,728 invoices: did the distributor pay within agreed terms, or is the invoice overdue?
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 1 (Instructor Walkthrough): Binary On-Time Payment Flag</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, create a new column <span class="kbd">payment_compliance</span>. If <span class="kbd">actual_payment_days &le; credit_days_terms</span>, label as <strong>"On-Time"</strong>; otherwise label as <strong>"Overdue"</strong>.</p>
+            <div class="code-snippet">=IF(S2 &lt;= R2, "On-Time", "Overdue")</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales, add Column U header: 'payment_compliance'.<br>2. In U2, enter <span class="formula-tag">=IF(S2 &lt;= R2, "On-Time", "Overdue")</span>.<br>3. Row 2: Payment days (21) &le; Credit terms (21) &rarr; Returns "On-Time".<br>4. Row 3: Payment days (22) &gt; Credit terms (21) &rarr; Returns "Overdue".<br>5. Copy down to row 30,729.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 2 (Learner Practice): Premium vs Mass SKU Flag</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, create a column <span class="kbd">price_segment</span>. If MRP &ge; ₹50, label as <strong>"Premium"</strong>; otherwise label as <strong>"Mass Market"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Formula in Column L: =IF(F2 &gt;= 50, "Premium", "Mass Market"). SKUs like 400g biscuits and large packs classify as Premium.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 3 (Learner Practice): Field Supervision Recency Alert</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, create column <span class="kbd">asm_supervision_status</span>. If <span class="kbd">last_asm_visit_days_ago &gt; 45</span>, mark as <strong>"Action Required"</strong>; else mark as <strong>"Current"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Formula in Column N: =IF(L2 &gt; 45, "Action Required", "Current"). Flags accounts neglected by field leadership.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Multi-Tier Nested IFs -->
+      <div class="slide-card" id="slide-2">
+        <span class="topic-tag">Sub-Topic 2: Decision Trees</span>
+        <h1>Multi-Tier Categorization with Nested IFs</h1>
+        <p><strong>Definition:</strong> Nesting multiple IF statements within one another to evaluate sequential logic brackets across 3 or more operational tiers.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> School grading brackets: marks &ge; 80 is "Grade A", &ge; 60 is "Grade B", &ge; 40 is "Grade C", and anything below 40 is "Fail".
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> FMCG commercial finance does not treat a 2-day delay the same as a 40-day delay. Invoices require tiered classification: On-Time, Grace Period, Overdue, and Severe Default.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 4 (Instructor Walkthrough): 4-Tier Delinquency Aging Engine</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, calculate payment delay (<span class="kbd">delay = actual_payment_days - credit_days_terms</span>) and classify each invoice into a delinquency bracket.</p>
+            <div class="code-snippet">
+=IF(S2 - R2 &lt;= 0, "On-Time",<br>
+  IF(S2 - R2 &lt;= 7, "Grace (1-7d)",<br>
+    IF(S2 - R2 &lt;= 30, "Overdue (8-30d)", "Severe Default (&gt;30d)")))
+            </div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Column V, add header 'delinquency_tier'.<br>2. Enter the nested formula in V2.<br>3. Excel evaluates conditions left-to-right: if delay &le; 0 &rarr; "On-Time"; if &le; 7 &rarr; "Grace"; if &le; 30 &rarr; "Overdue"; else &rarr; "Severe Default".<br>4. Copy down all 30,728 rows.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 5 (Learner Practice): Strategic Margin Tiering in SKU Master</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, classify target margins: If &lt; 0% &rarr; <strong>"Negative / Loss Leader"</strong>; If &le; 8% &rarr; <strong>"Volume Driver"</strong>; Otherwise &rarr; <strong>"Profit Driver"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(J2 &lt; 0, "Negative / Loss Leader", IF(J2 &lt;= 0.08, "Volume Driver", "Profit Driver")). Categorizes Health Foods as Loss Leaders and Beverages as Profit Drivers.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 6 (Learner Practice): Distributor Loyalty Tiering</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, categorize tenure: &ge; 10 years &rarr; <strong>"Platinum Legacy"</strong>; &ge; 5 years &rarr; <strong>"Gold Established"</strong>; &ge; 2 years &rarr; <strong>"Silver Active"</strong>; Else &rarr; <strong>"Bronze New"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(I2 &gt;= 10, "Platinum Legacy", IF(I2 &gt;= 5, "Gold Established", IF(I2 &gt;= 2, "Silver Active", "Bronze New"))).</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Compound Logic with AND -->
+      <div class="slide-card" id="slide-3">
+        <span class="topic-tag">Sub-Topic 3: Strict Multi-Condition</span>
+        <h1>Compound Logic: The IF(AND(...)) Pattern</h1>
+        <p><strong>Definition:</strong> Returns TRUE if and only if <em>every</em> specified condition evaluates to TRUE: <span class="kbd">=IF(AND(cond1, cond2, ...), value_if_true, value_if_false)</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A bank loan approval: you must have a clean credit score AND verified monthly income AND valid identity documentation.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL Credit Committee policy dictates that a partner is flagged as <strong>"High Exposure Risk"</strong> only if their credit limit exceeds ₹25 Lakhs AND their tenure is under 3 years.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 7 (Instructor Walkthrough): High-Exposure New Partner Gate</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, create column <span class="kbd">partner_risk_profile</span>. If <span class="kbd">credit_limit_lakhs &gt; 25</span> AND <span class="kbd">tenure_years &lt; 3</span>, label <strong>"High Exposure Risk"</strong>; else label <strong>"Standard Profile"</strong>.</p>
+            <div class="code-snippet">=IF(AND(J2 &gt; 25, I2 &lt; 3), "High Exposure Risk", "Standard Profile")</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Distributors Column O, add header 'partner_risk_profile'.<br>2. In O2, enter <span class="formula-tag">=IF(AND(J2 &gt; 25, I2 &lt; 3), "High Exposure Risk", "Standard Profile")</span>.<br>3. Copy down to O801.<br>4. Accounts combining large credit lines with brief track records are cleanly isolated.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 8 (Learner Practice): Wholesale Consignment Flag</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, flag transactions where <span class="kbd">billed_cases &gt; 300</span> AND <span class="kbd">billed_value_inr &gt; 100000</span> as <strong>"Key Account Wholesale"</strong>; else <strong>"Standard Order"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(AND(N2 &gt; 300, Q2 &gt; 100000), "Key Account Wholesale", "Standard Order"). Identifies high-volume corporate consignments.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 9 (Learner Practice): Transit Spoilage Claim Approval Gate</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, flag cases where <span class="kbd">return_cases &gt; 50</span> AND <span class="kbd">return_reason = "Damaged in Transit"</span> as <strong>"Escalate to Logistics"</strong>; else <strong>"Standard Claim"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(AND(F2 &gt; 50, H2 = "Damaged in Transit"), "Escalate to Logistics", "Standard Claim"). Separates major warehouse freight damage from minor shop returns.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Flexible Logic with OR -->
+      <div class="slide-card" id="slide-4">
+        <span class="topic-tag">Sub-Topic 4: Alternative Conditions</span>
+        <h1>Flexible Logic: The IF(OR(...)) Pattern</h1>
+        <p><strong>Definition:</strong> Returns TRUE if <em>at least one</em> condition evaluates to TRUE: <span class="kbd">=IF(OR(cond1, cond2, ...), value_if_true, value_if_false)</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Entering an airport lounge: you can gain access with a First Class ticket OR a qualifying credit card OR an airline elite tier status.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Trade marketing needs to identify <strong>"Strategic Incentive Focus"</strong> schemes in <span class="kbd">Trade_Schemes</span>: any promotion offering more than 10% discount OR with an overall campaign budget exceeding ₹75,000.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 10 (Instructor Walkthrough): Flagging High-Impact Trade Promotions</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Trade_Schemes</span>, evaluate Column K (<span class="kbd">discount_pct</span>) and Column M (<span class="kbd">scheme_cost_inr</span>). If discount &gt; 10% OR scheme cost &gt; ₹75,000, label <strong>"Major Campaign"</strong>; else <strong>"Tactical Promotion"</strong>.</p>
+            <div class="code-snippet">=IF(OR(K2 &gt; 10, M2 &gt; 75000), "Major Campaign", "Tactical Promotion")</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Trade_Schemes Column N, enter header 'campaign_scale'.<br>2. In N2, enter <span class="formula-tag">=IF(OR(K2 &gt; 10, M2 &gt; 75000), "Major Campaign", "Tactical Promotion")</span>.<br>3. Copy down to row 95.<br>4. Schemes meeting either high-discount or heavy-budget criteria are surfaced for marketing review.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 11 (Learner Practice): Neglected Territory Early Warning</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, flag partners needing review: if <span class="kbd">last_asm_visit_days_ago &gt; 60</span> OR <span class="kbd">last_training_year &lt; 2024</span>, label <strong>"Field Review Required"</strong>; else <strong>"Active Compliant"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(OR(L2 &gt; 60, M2 &lt; 2024), "Field Review Required", "Active Compliant"). Flags distributors missing field supervision or training.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 12 (Learner Practice): Spoilage & Quality Risk Subsetting</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, flag returns where <span class="kbd">return_reason</span> is either <strong>"Near Expiry"</strong> OR <strong>"Quality Complaint"</strong> as <strong>"Inventory Freshness Risk"</strong>; else <strong>"Operational Logistics"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(OR(H2 = "Near Expiry", H2 = "Quality Complaint"), "Inventory Freshness Risk", "Operational Logistics").</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: Complex Hybrid Policy -->
+      <div class="slide-card" id="slide-5">
+        <span class="topic-tag">Sub-Topic 5: Enterprise Governance</span>
+        <h1>Hybrid Governance Policy: Combining IF, AND &amp; OR</h1>
+        <p><strong>Definition:</strong> Nesting AND and OR conditions within multi-level IF trees to model detailed real-world corporate operational policies.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A car insurance underwriting policy: approving full comprehensive cover if the driver is over 25 AND has clean records, OR if they pay an additional risk premium.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL Commercial Credit Policy: an immediate <strong>"STOP SHIPMENT"</strong> order is issued if payment delay &gt; 30 days AND billed value &gt; ₹50,000; an <strong>"EXPEDITE COLLECTION"</strong> notice is issued if delay is between 8 and 30 days; otherwise account is <strong>"CLEAR"</strong>.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 13 (Instructor Walkthrough): Building the Credit Stop-Shipment Engine</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, build the automated credit governance engine in Column W (<span class="kbd">credit_action</span>).</p>
+            <div class="code-snippet">
+=IF(AND(S2 - R2 &gt; 30, Q2 &gt; 50000), "STOP SHIPMENT",<br>
+  IF(S2 - R2 &gt; 7, "EXPEDITE COLLECTION", "CLEAR"))
+            </div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales Column W, label header 'credit_action'.<br>2. In W2, type the formula combining AND and nested IF.<br>3. Copy down to row 30,729.<br>4. The company now has automated operational instructions: stop shipments on severe defaults with large exposure, follow up on 8-30 day delays, and clear the rest.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 14 (Learner Practice): Distributor Credit Limit Expansion Eligibility</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, determine credit increase eligibility: Partner is <strong>"Eligible for Increase"</strong> if <span class="kbd">tenure_years &ge; 5</span> AND (<span class="kbd">city_tier = "Tier 1"</span> OR <span class="kbd">channel_type = "GT+MT"</span>); otherwise <strong>"Standard Review"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(AND(I2 &gt;= 5, OR(E2 = "Tier 1", H2 = "GT+MT")), "Eligible for Increase", "Standard Review"). Combines tenure threshold with strategic market presence.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 15 (Learner Practice): Modern Trade Incentive Allocation</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">City_Demographics</span>, flag cities as <strong>"Priority Modern Trade Expansion"</strong> if <span class="kbd">population_lakhs &gt; 50</span> AND (<span class="kbd">modern_trade_share &gt; 0.25</span> OR <span class="kbd">high_income_pct &gt; 0.25</span>); else <strong>"Core Maintenance"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(AND(E2 &gt; 50, OR(L2 &gt; 0.25, F2 &gt; 0.25)), "Priority Modern Trade Expansion", "Core Maintenance").</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Logic-Driven Data Cleaning -->
+      <div class="slide-card" id="slide-6">
+        <span class="topic-tag">Sub-Topic 6: Error Handling</span>
+        <h1>Data Cleaning via Logic: IFERROR &amp; Boolean Traps</h1>
+        <p><strong>Definition:</strong> Using logical defensive wrappers like <span class="kbd">IFERROR</span> and boolean filters to sanitize raw exports and prevent downstream calculations from breaking.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A fuse box in a home: when an electrical short occurs, the circuit breaker trips safely instead of letting an appliance burn out.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> When dividing secondary sales by billed cases to evaluate sell-through, zero or blank cases trigger `#DIV/0!` errors. Unhandled formula errors corrupt pivot tables and executive charts.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 16 (Instructor Walkthrough): Bulletproofing Division with IFERROR</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, calculate unit price realization (<span class="kbd">billed_value_inr / billed_units</span>) wrapped inside an <span class="kbd">IFERROR</span> statement returning 0 on error.</p>
+            <div class="code-snippet">=IFERROR(Q2 / O2, 0)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Column X, header: 'realized_price_per_unit'.<br>2. In X2, type <span class="formula-tag">=IFERROR(Q2 / O2, 0)</span>.<br>3. Verify: normal rows return the unit price (e.g., 33.00), while any row with zero units cleanly returns 0 instead of `#DIV/0!`.<br>4. Copy down to row 30,729.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 17 (Learner Practice): Safe Return Rate Calculation</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, calculate return case percentage relative to total distributor allotment wrapped in <span class="kbd">IFERROR</span> returning <strong>"No Allocation"</strong> if the denominator is blank or zero.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IFERROR(F2 / G2, "No Allocation"). Prevents division crashes when calculating return percentages.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 18 (Learner Practice): Trapping Unapproved Returns via IF</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, create column <span class="kbd">claimable_loss_inr</span>: If <span class="kbd">approved_status = "Approved"</span>, return <span class="kbd">return_value_inr</span>; otherwise return 0.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IF(I2 = "Approved", G2, 0). Ensures unapproved or rejected claims do not enter the financial ledger.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Rule-Based Subsetting & Sorting -->
+      <div class="slide-card" id="slide-7">
+        <span class="topic-tag">Sub-Topic 7: Workflow Execution</span>
+        <h1>Rule-Based Filtering &amp; Exception Sorting</h1>
+        <p><strong>Definition:</strong> Using calculated logical flags to sort and filter datasets, isolating high-priority business exceptions for immediate action.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> An airport security line routing passengers with priority boarding passes directly to the express screening lane.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> After labeling credit actions as "STOP SHIPMENT", "EXPEDITE COLLECTION", and "CLEAR", the credit control department needs an active, filtered view showing only distressed accounts sorted by total exposure.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 19 (Instructor Walkthrough): Creating the Stop-Shipment Action Queue</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, filter for records where <span class="kbd">credit_action = "STOP SHIPMENT"</span>, then sort by <span class="kbd">billed_value_inr</span> descending to build the executive debt-recovery queue.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Click inside Primary_Sales -> Turn on AutoFilter (<span class="kbd">Ctrl + Shift + L</span>).<br>2. Filter Column W ('credit_action') for <strong>"STOP SHIPMENT"</strong>.<br>3. Right-click Column Q ('billed_value_inr') -> Sort Largest to Smallest.<br>4. Inspect: the highest-value default cases are surfaced at the top for immediate credit hold.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 20 (Learner Practice): Filtering Distressed Channel Partners</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, filter for distributors flagged as <strong>"High Exposure Risk"</strong> in Column O. Sort by <span class="kbd">credit_limit_lakhs</span> descending.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Filter Column O for "High Exposure Risk" -> Sort Column J Largest to Smallest. Highlights new distributors holding outsized credit lines.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 21 (Learner Practice): Isolating Negative Target Margin SKUs</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, filter for SKUs categorized as <strong>"Negative / Loss Leader"</strong>. Determine which category holds the highest concentration of loss-leading products.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Filter column M for "Negative / Loss Leader". All 5 SKUs belong to the newly launched 'Health Foods' category.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 8: Boolean Auditing & Integrity Checks -->
+      <div class="slide-card" id="slide-8">
+        <span class="topic-tag">Sub-Topic 8: Quality Control</span>
+        <h1>Boolean Auditing &amp; Formula Integrity Checks</h1>
+        <p><strong>Definition:</strong> Building validation columns that evaluate relational rules as raw Boolean (<span class="kbd">TRUE/FALSE</span>) expressions to catch calculation discrepancies.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A pilot running through a pre-flight checklist: each switch must read "Green / Confirmed" before taxiing to the runway.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Did the automated unit price calculation in <span class="kbd">Primary_Sales</span> match the official billing price in Column P? Any discrepancy indicates billing leakage or invoice tampering.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 22 (Instructor Walkthrough): Building an Exact Boolean Price Audit</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, write a boolean formula checking if <span class="kbd">realized_price_per_unit = billing_price_per_unit</span>.</p>
+            <div class="code-snippet">=ROUND(X2, 2) = ROUND(P2, 2)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Column Y, header: 'price_reconciled'.<br>2. In Y2, enter <span class="formula-tag">=ROUND(X2, 2) = ROUND(P2, 2)</span>.<br>3. Returns <span class="kbd">TRUE</span> if realized billing matches catalog price, and <span class="kbd">FALSE</span> if there is a variance.<br>4. Copy down to verify invoice consistency.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 23 (Learner Practice): Packing Multiple Audit</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, verify that every transaction conforms to the master standard case pack of 12 units: write a boolean check <span class="kbd">=(O2 / N2) = 12</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Formula: =(O2 / N2) = 12 returns TRUE across rows, confirming case packing integrity across 30,728 records.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 24 (Learner Practice): Date Range Validation Flag</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, check whether the billing date falls within the official Q1-Q2 FY26 observation window (April 1 to September 30, 2025) using <span class="kbd">=AND(A2 &gt;= DATE(2025,4,1), A2 &le; DATE(2025,9,30))</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>All records return TRUE, verifying no transaction leaks outside the fiscal observation period.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 9: Capstone Deliverable -->
+      <div class="slide-card" id="slide-9">
+        <span class="topic-tag">Capstone Verification</span>
+        <h1>Day 4 Capstone Deliverable: The Credit Governance Engine</h1>
+        <div class="meta-box">
+          <strong>Task 25: Master Credit Policy & Anomaly Flagging Sign-off</strong><br>
+          Validate Day 4's logic-driven operational models by confirming all 6 audit gates below.
+        </div>
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px;">
+          <ul style="padding-left: 20px; line-height: 2.2;">
+            <li><strong>Audit Gate 1:</strong> All 30,728 rows in <span class="kbd">Primary_Sales</span> have an active binary compliance flag (<span class="kbd">On-Time</span> vs <span class="kbd">Overdue</span>) in Column U.</li>
+            <li><strong>Audit Gate 2:</strong> A 4-tier delinquency classification (<span class="kbd">On-Time</span>, <span class="kbd">Grace</span>, <span class="kbd">Overdue</span>, <span class="kbd">Severe Default</span>) is populated across all invoices in Column V.</li>
+            <li><strong>Audit Gate 3:</strong> The automated credit policy engine (<span class="kbd">STOP SHIPMENT</span>, <span class="kbd">EXPEDITE COLLECTION</span>, <span class="kbd">CLEAR</span>) is active in Column W.</li>
+            <li><strong>Audit Gate 4:</strong> In <span class="kbd">Distributors</span>, all 800 partners are evaluated with compound logic (<span class="kbd">IF(AND(...))</span>) to isolate high-exposure new accounts in Column O.</li>
+            <li><strong>Audit Gate 5:</strong> In <span class="kbd">SKU_Master</span>, all 22 SKUs are categorized into margin strategy tiers, confirming Health Foods as strategic loss leaders.</li>
+            <li><strong>Audit Gate 6:</strong> Calculations utilize <span class="kbd">IFERROR</span> wrappers, ensuring zero unhandled division or value errors appear in the dataset.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <button class="btn btn-secondary" onclick="prevSlide()">&#8592; Previous</button>
+    <div style="font-size: 0.85rem; color: var(--text-muted);" id="slideIndicator">Module 1 of 10</div>
+    <button class="btn" onclick="nextSlide()">Next &#8594;</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const navItems = document.querySelectorAll('.nav-item');
+    const indicator = document.getElementById('slideIndicator');
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      navItems[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      navItems[currentSlide].classList.add('active');
+      indicator.innerText = `Module ${currentSlide + 1} of ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>

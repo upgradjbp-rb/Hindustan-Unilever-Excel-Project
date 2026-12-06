@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 5: Relational Joins, VLOOKUP & INDEX-MATCH | upGradX</title>
+  <style>
+    :root {
+      --primary: #001a9c;
+      --primary-dark: #001066;
+      --accent: #ff6b00;
+      --bg: #f4f6fa;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --code-bg: #0f172a;
+      --code-text: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--primary-dark); color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--accent); z-index: 10; }
+    .brand-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .badge { background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .deck-container { flex: 1; display: flex; position: relative; overflow: hidden; }
+    nav.sidebar { width: 320px; background: #fff; border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .nav-header { padding: 16px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .nav-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
+    .nav-item:hover { background: #f8fafc; color: var(--primary); }
+    .nav-item.active { background: #eef2ff; border-left: 4px solid var(--primary); font-weight: 600; color: var(--primary); }
+    main.viewport { flex: 1; padding: 24px; overflow-y: auto; display: flex; justify-content: center; }
+    .slide-card { max-width: 960px; width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 32px; border: 1px solid var(--border); display: none; }
+    .slide-card.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .topic-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.7rem; color: var(--primary-dark); margin-bottom: 12px; }
+    h2 { font-size: 1.25rem; color: #1e293b; margin: 20px 0 10px 0; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    p { line-height: 1.6; margin-bottom: 14px; font-size: 0.95rem; }
+    .meta-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .analogy-box { background: #fffbeb; border-left: 4px solid var(--warning); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .task-container { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .task-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: #fff; }
+    .task-card.demo { border-left: 5px solid var(--primary); background: #fafbff; }
+    .task-card.learner { border-left: 5px solid var(--accent); }
+    .task-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .task-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .task-tag.instructor { background: var(--primary); color: #fff; }
+    .task-tag.independent { background: var(--accent); color: #fff; }
+    .formula-tag { background: #0f172a; color: #38bdf8; font-family: Courier, monospace; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; display: inline-block; margin: 4px 0; }
+    .code-snippet { background: var(--code-bg); color: var(--code-text); padding: 10px 14px; border-radius: 6px; font-family: Courier, monospace; font-size: 0.85rem; margin: 8px 0; overflow-x: auto; }
+    details { margin-top: 10px; cursor: pointer; }
+    details summary { font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+    details p { font-size: 0.85rem; color: #334155; margin-top: 8px; background: #f1f5f9; padding: 10px; border-radius: 4px; }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .kbd { background: #e2e8f0; border-radius: 3px; padding: 2px 5px; font-size: 0.8rem; font-family: monospace; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">
+      upGradX <span>|</span> HUL Executive Sales Analytics Cohort
+      <span class="badge">Day 5 of 10</span>
+    </div>
+    <div style="font-size: 0.85rem; opacity: 0.9;">
+      Focus: <span class="kbd">Relational Joins, VLOOKUP, INDEX-MATCH & XLOOKUP</span>
+    </div>
+  </header>
+
+  <div class="deck-container">
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-header">Day 5 Modules</div>
+      <div class="nav-item active" onclick="showSlide(0)">0. Relational Architecture & Joins</div>
+      <div class="nav-item" onclick="showSlide(1)">1. VLOOKUP Foundations (Tasks 1-3)</div>
+      <div class="nav-item" onclick="showSlide(2)">2. Multi-Sheet Enrichment (Tasks 4-6)</div>
+      <div class="nav-item" onclick="showSlide(3)">3. Defensive Lookups & IFERROR (Tasks 7-9)</div>
+      <div class="nav-item" onclick="showSlide(4)">4. Horizontal Lookups: HLOOKUP (Tasks 10-12)</div>
+      <div class="nav-item" onclick="showSlide(5)">5. The INDEX-MATCH Paradigm (Tasks 13-15)</div>
+      <div class="nav-item" onclick="showSlide(6)">6. Leftward Lookups & Robustness (Tasks 16-18)</div>
+      <div class="nav-item" onclick="showSlide(7)">7. Modern Standards: XLOOKUP (Tasks 19-21)</div>
+      <div class="nav-item" onclick="showSlide(8)">8. Resolving Inconsistent Keys (Tasks 22-24)</div>
+      <div class="nav-item" onclick="showSlide(9)">9. Day 5 Capstone Deliverable (Task 25)</div>
+    </nav>
+
+    <main class="viewport">
+      <!-- Slide 0: Executive Overview -->
+      <div class="slide-card active" id="slide-0">
+        <span class="topic-tag">Executive Overview</span>
+        <h1>Day 5: Relational Data Modeling & Multi-Sheet Linking</h1>
+        <div class="meta-box">
+          <p><strong>The Corporate Context:</strong> An enterprise dataset never lives in a single flat file. In HUL's operations, <span class="kbd">Primary_Sales</span> contains transaction quantities, <span class="kbd">SKU_Master</span> contains factory unit costs, <span class="kbd">Distributors</span> contains credit limits, and <span class="kbd">City_Demographics</span> contains regional purchasing power.</p>
+          <p><strong>The Analytical Imperative:</strong> You cannot calculate company gross profit without pulling COGS from the SKU Master into the sales log. You cannot assess credit default exposure without joining distributor limits. Today, you master the relational lookup formulas that connect the enterprise.</p>
+        </div>
+        <h2>Day 5 Learning Trajectory</h2>
+        <p>You will execute 25 lookup tasks traversing 4 separate worksheets, mastering <span class="kbd">VLOOKUP</span>, <span class="kbd">HLOOKUP</span>, <span class="kbd">INDEX-MATCH</span>, and modern <span class="kbd">XLOOKUP</span> while resolving real-world string mismatches.</p>
+      </div>
+
+      <!-- Slide 1: VLOOKUP Foundations -->
+      <div class="slide-card" id="slide-1">
+        <span class="topic-tag">Sub-Topic 1: Exact Matching</span>
+        <h1>VLOOKUP: The Workhorse of Tabular Joins</h1>
+        <p><strong>Definition:</strong> Searches vertically down the first column of a table array for a lookup value, and returns a value from the same row in a designated column index: <span class="kbd">=VLOOKUP(lookup_value, table_array, col_index_num, [range_lookup])</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Looking up a contact in a printed phonebook: you scan alphabetically down the Name column, find the person, slide your finger right to the Phone Number column, and read the number.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> In <span class="kbd">Primary_Sales</span>, we have <span class="kbd">sku_code</span>, but we need the unit Cost of Goods Sold (<span class="kbd">cogs_inr</span>) from <span class="kbd">SKU_Master</span> to calculate total cost and net profit for every transaction.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 1 (Instructor Walkthrough): Pulling Unit COGS into Primary Sales</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, insert a new column <span class="kbd">unit_cogs_inr</span> in Column Z. Use <span class="kbd">VLOOKUP</span> to pull each SKU's <span class="kbd">cogs_inr</span> (Column 7) from <span class="kbd">SKU_Master</span>.</p>
+            <div class="code-snippet">=VLOOKUP(I2, SKU_Master!$A$2:$K$23, 7, FALSE)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales, label cell Z1 'unit_cogs_inr'.<br>2. In Z2, enter <span class="formula-tag">=VLOOKUP(I2, SKU_Master!$A$2:$K$23, 7, FALSE)</span>.<br>3. I2 is 'sku_code'. The range in SKU_Master is locked with `$`. Column 7 is 'cogs_inr'. `FALSE` ensures exact matching.<br>4. Double-click fill handle down to row 30,729.<br>5. Check: Row 2 (BF-BIS-005) returns ₹32.00 correctly.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 2 (Learner Practice): Pulling Target Margin % into Sales Log</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, create column <span class="kbd">sku_target_margin</span>. Use <span class="kbd">VLOOKUP</span> to pull Column 10 (<span class="kbd">target_margin_pct</span>) from <span class="kbd">SKU_Master</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=VLOOKUP(I2, SKU_Master!$A$2:$K$23, 10, FALSE). Format column as Percentage with 1 decimal place.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 3 (Learner Practice): Pulling Consumer MRP for Retail Valuation</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, create column <span class="kbd">unit_mrp_inr</span>. Use <span class="kbd">VLOOKUP</span> to pull Column 6 (<span class="kbd">mrp_inr</span>) from <span class="kbd">SKU_Master</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=VLOOKUP(I2, SKU_Master!$A$2:$K$23, 6, FALSE). Allows calculation of total consumer market value (billed_units * unit_mrp).</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Multi-Sheet Enrichment -->
+      <div class="slide-card" id="slide-2">
+        <span class="topic-tag">Sub-Topic 2: Cross-Table Joins</span>
+        <h1>Multi-Sheet Joins: Linking Distributors &amp; Credit Limits</h1>
+        <p><strong>Definition:</strong> Joining attributes across secondary relational master tables by using surrogate distributor keys (<span class="kbd">distributor_code</span>).</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A hospital checking patient health insurance: the patient provides their Policy Number, and the reception desk pulls their policy limit and copay percentage from the insurance company master portal.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> In <span class="kbd">Primary_Sales</span>, we see invoice amounts, but we do not know the distributor's sanctioned credit limit or tenure. We need this joined to detect partners booking orders far beyond their credit limits.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 4 (Instructor Walkthrough): Pulling Distributor Credit Limits</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, join Column J (<span class="kbd">credit_limit_lakhs</span>) from <span class="kbd">Distributors</span> sheet into Column AC using <span class="kbd">distributor_code</span> as the foreign key.</p>
+            <div class="code-snippet">=VLOOKUP(C2, Distributors!$A$2:$M$801, 10, FALSE)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales, label cell AC1 'dist_credit_limit_lakhs'.<br>2. In AC2, enter <span class="formula-tag">=VLOOKUP(C2, Distributors!$A$2:$M$801, 10, FALSE)</span>.<br>3. C2 contains 'distributor_code'. Column 10 in Distributors table is credit_limit_lakhs.<br>4. Double-click down to row 30,729. Every transaction now knows the partner's authorized credit ceiling.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 5 (Learner Practice): Joining Partner Tenure into Invoices</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, create column <span class="kbd">partner_tenure_years</span>. Use <span class="kbd">VLOOKUP</span> to pull Column 9 (<span class="kbd">tenure_years</span>) from <span class="kbd">Distributors</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=VLOOKUP(C2, Distributors!$A$2:$M$801, 9, FALSE). Identifies whether orders are placed by new or veteran distributors.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 6 (Learner Practice): Joining ASM Visit Recency into Returns Log</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span> sheet, add column <span class="kbd">distributor_asm_visit_days</span>. Use <span class="kbd">VLOOKUP</span> to pull Column 12 (<span class="kbd">last_asm_visit_days_ago</span>) from <span class="kbd">Distributors</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=VLOOKUP(C2, Distributors!$A$2:$M$801, 12, FALSE). Tests if high product returns correlate with neglected ASM visits.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Defensive Lookups & IFERROR -->
+      <div class="slide-card" id="slide-3">
+        <span class="topic-tag">Sub-Topic 3: Defensive Architecture</span>
+        <h1>Defensive Lookups: Trapping #N/A with IFERROR</h1>
+        <p><strong>Definition:</strong> Wrapping lookup functions with <span class="kbd">IFERROR</span> to catch unmapped keys, replaced codes, or missing entries without breaking downstream calculations.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A receptionist checking an attendee list: if the visitor's name isn't on the pre-printed list, they don't crash the event; they issue a generic "Guest Badge" and proceed.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Trade schemes in <span class="kbd">Trade_Schemes</span> include newly introduced codes. If a promotional scheme references an unlaunched SKU, a raw VLOOKUP displays `#N/A`, breaking summary pivots.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 7 (Instructor Walkthrough): Bulletproof Scheme SKU Mapping</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Trade_Schemes</span>, pull the official <span class="kbd">sku_name</span> from <span class="kbd">SKU_Master</span> using Column G (<span class="kbd">applicable_sku</span>). If unmapped, return <strong>"SKU Not Found"</strong>.</p>
+            <div class="code-snippet">=IFERROR(VLOOKUP(G2, SKU_Master!$A$2:$B$23, 2, FALSE), "SKU Not Found")</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Trade_Schemes Column O, header: 'matched_sku_name'.<br>2. In O2, enter <span class="formula-tag">=IFERROR(VLOOKUP(G2, SKU_Master!$A$2:$B$23, 2, FALSE), "SKU Not Found")</span>.<br>3. Copy down to row 95.<br>4. Any mistyped or retired SKU code cleanly displays "SKU Not Found" instead of throwing `#N/A`.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 8 (Learner Practice): Defensive Price Lookups in Returns</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, pull <span class="kbd">billing_price_per_unit</span> from <span class="kbd">SKU_Master</span>. If not matched, default to 0.00 using <span class="kbd">IFERROR</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IFERROR(VLOOKUP(D2, SKU_Master!$A$2:$H$23, 8, FALSE), 0). Protects against broken returns reconciliation.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 9 (Learner Practice): Fallback City Tier Classification</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, look up <span class="kbd">city_tier</span> from <span class="kbd">City_Demographics</span>. If a city is missing or spelled differently, return <strong>"Unclassified Tier"</strong>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=IFERROR(VLOOKUP(E2, City_Demographics!$A$2:$D$51, 4, FALSE), "Unclassified Tier"). Surfacing unmapped cities immediately.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Horizontal Lookups: HLOOKUP -->
+      <div class="slide-card" id="slide-4">
+        <span class="topic-tag">Sub-Topic 4: Horizontal Layouts</span>
+        <h1>HLOOKUP: Scanning Across Horizontal Parameter Tables</h1>
+        <p><strong>Definition:</strong> Searches horizontally across the first row of a matrix and returns a value from the specified row index: <span class="kbd">=HLOOKUP(lookup_value, table_array, row_index_num, [range_lookup])</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Reading a train schedule: you locate the destination city along the top row, then look down to the 3rd row to check the departure time.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Corporate finance models often structure quarterly tax rates or freight surcharges horizontally across columns (`Q1`, `Q2`, `Q3`, `Q4`). Standard VLOOKUP cannot traverse row-wise structures.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 10 (Instructor Walkthrough): Horizontal Quarterly Target Lookups</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Create a small horizontal matrix in <span class="kbd">Benchmarks</span> showing quarterly target volume growth (Q1: 5%, Q2: 6%, Q3: 7%, Q4: 8%). Use <span class="kbd">HLOOKUP</span> to retrieve Q2's target.</p>
+            <div class="code-snippet">=HLOOKUP("Q2", $I$1:$L$2, 2, FALSE)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Benchmarks I1:L1, type: Q1, Q2, Q3, Q4. In I2:L2, enter: 5%, 6%, 7%, 8%.<br>2. In cell I4, enter <span class="formula-tag">=HLOOKUP("Q2", $I$1:$L$2, 2, FALSE)</span>.<br>3. Excel scans across row 1 to "Q2", then returns the value from row 2 (6%).</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 11 (Learner Practice): Horizontal Freight Surcharge Retrieval</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Set up a horizontal table with zones along Row 1 (North, South, East, West) and logistics surcharge % on Row 2 (2.5%, 3.0%, 3.5%, 2.8%). Retrieve the surcharge for "East" using <span class="kbd">HLOOKUP</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=HLOOKUP("East", Table_Range, 2, FALSE) returns 3.5%.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 12 (Learner Practice): Dynamic Channel Discount Lookup</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Given a horizontal channel tier rebate table (GT: 1.5%, GT+MT: 2.2%, MT: 3.0%), retrieve the rebate for a distributor's channel using <span class="kbd">HLOOKUP</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=HLOOKUP(H2, Channel_Rebate_Range, 2, FALSE) dynamically maps channel rebates.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: The INDEX-MATCH Paradigm -->
+      <div class="slide-card" id="slide-5">
+        <span class="topic-tag">Sub-Topic 5: The Industry Standard</span>
+        <h1>The INDEX-MATCH Paradigm: Superior Speed &amp; Precision</h1>
+        <p><strong>Definition:</strong> Combining <span class="kbd">MATCH</span> (which returns the relative row/column position of an item) with <span class="kbd">INDEX</span> (which fetches the value at a specified coordinate): <span class="kbd">=INDEX(return_range, MATCH(lookup_val, lookup_range, 0))</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A warehouse coordinate picker: <span class="kbd">MATCH</span> finds the exact shelf number where an item sits; <span class="kbd">INDEX</span> reaches into that shelf and pulls the box.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> <span class="kbd">VLOOKUP</span> breaks whenever someone inserts or deletes a column in the source sheet because column index numbers are hardcoded. <span class="kbd">INDEX-MATCH</span> dynamically references column ranges, making models immune to column insertions.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 13 (Instructor Walkthrough): Robust Secondary Price Lookup</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, look up <span class="kbd">secondary_price_per_unit</span> from <span class="kbd">SKU_Master</span> using <span class="kbd">INDEX-MATCH</span> instead of VLOOKUP.</p>
+            <div class="code-snippet">=INDEX(SKU_Master!$I$2:$I$23, MATCH(I2, SKU_Master!$A$2:$A$23, 0))</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales Column AE, label 'secondary_price_index_match'.<br>2. In AE2, enter <span class="formula-tag">=INDEX(SKU_Master!$I$2:$I$23, MATCH(I2, SKU_Master!$A$2:$A$23, 0))</span>.<br>3. `MATCH` finds which row in A2:A23 matches `I2`. `INDEX` fetches the exact cell from I2:I23.<br>4. Even if new columns are inserted between columns A and I in SKU_Master, this formula will not break!</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 14 (Learner Practice): Fetching Distributor Channel Type</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, use <span class="kbd">INDEX-MATCH</span> to pull Column H (<span class="kbd">channel_type</span>) from <span class="kbd">Distributors</span> using <span class="kbd">distributor_code</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=INDEX(Distributors!$H$2:$H$801, MATCH(C2, Distributors!$A$2:$A$801, 0)).</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 15 (Learner Practice): Retrieving Market Demographics</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, use <span class="kbd">INDEX-MATCH</span> to fetch <span class="kbd">per_capita_fmcg_spend_inr</span> from <span class="kbd">City_Demographics</span> using the City name.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=INDEX(City_Demographics!$M$2:$M$51, MATCH(E2, City_Demographics!$A$2:$A$51, 0)).</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Leftward Lookups & Robustness -->
+      <div class="slide-card" id="slide-6">
+        <span class="topic-tag">Sub-Topic 6: Leftward Lookups</span>
+        <h1>Overcoming VLOOKUP's Fatal Flaw: Leftward Lookups</h1>
+        <p><strong>Definition:</strong> Retrieving a value from a column positioned to the <em>left</em> of the lookup key column—something impossible with standard VLOOKUP without restructuring source data.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Looking up a student's roll number by searching their name: in a traditional roster where Roll Number is in Column A and Name is in Column B, VLOOKUP cannot look left. INDEX-MATCH can.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> A marketing report lists SKU descriptions in Column B. You need to look up a product name and return its official <span class="kbd">sku_code</span> located in Column A.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 16 (Instructor Walkthrough): Looking Left from Name to Code</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Given the product name <em>"Marie Gold 400g"</em>, write an <span class="kbd">INDEX-MATCH</span> formula to return its official <span class="kbd">sku_code</span> from Column A of <span class="kbd">SKU_Master</span>.</p>
+            <div class="code-snippet">=INDEX(SKU_Master!$A$2:$A$23, MATCH("Marie Gold 400g", SKU_Master!$B$2:$B$23, 0))</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Notice that `sku_name` is in Column B and `sku_code` is in Column A.<br>2. VLOOKUP fails because the search column is to the right of the return column.<br>3. Enter formula: <span class="formula-tag">=INDEX(SKU_Master!$A$2:$A$23, MATCH("Marie Gold 400g", SKU_Master!$B$2:$B$23, 0))</span>.<br>4. Result returns "BF-BIS-002" with zero table restructuring.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 17 (Learner Practice): Looking Left from Distributor Name to Code</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In a test cell, retrieve the <span class="kbd">distributor_code</span> for partner <em>"Sai &amp; Co."</em> by searching Column B and retrieving from Column A in <span class="kbd">Distributors</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=INDEX(Distributors!$A$2:$A$801, MATCH("Sai & Co.", Distributors!$B$2:$B$801, 0)) returns "BF-DST-00001".</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 18 (Learner Practice): Scheme Description to Scheme Code</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Trade_Schemes</span>, retrieve <span class="kbd">scheme_code</span> (Column A) by searching for <span class="kbd">scheme_name</span> (Column B) using <span class="kbd">INDEX-MATCH</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=INDEX(Trade_Schemes!$A$2:$A$95, MATCH(B2, Trade_Schemes!$B$2:$B$95, 0)).</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Modern Standard: XLOOKUP -->
+      <div class="slide-card" id="slide-7">
+        <span class="topic-tag">Sub-Topic 7: The Modern Standard</span>
+        <h1>XLOOKUP: The Next-Generation Lookup Engine</h1>
+        <p><strong>Definition:</strong> Excel's modern, bidirectional lookup function featuring default exact matching, native error handling, and leftward lookup capability: <span class="kbd">=XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode])</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Upgrading from an old paper map to GPS satellite navigation: it automatically recalibrates, doesn't care whether you drive north or south, and tells you immediately if an address doesn't exist.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Modern analytics teams need simpler, more readable formulas. <span class="kbd">XLOOKUP</span> replaces VLOOKUP, HLOOKUP, and IFERROR with a single clean statement.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 19 (Instructor Walkthrough): Elegant Attribute Fetching with XLOOKUP</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, look up <span class="kbd">launch_status</span> from <span class="kbd">SKU_Master</span> using <span class="kbd">XLOOKUP</span> with built-in missing key protection.</p>
+            <div class="code-snippet">=XLOOKUP(I2, SKU_Master!$A$2:$A$23, SKU_Master!$K$2:$K$23, "Status Unknown")</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales Column AF, header: 'sku_launch_status'.<br>2. In AF2, type <span class="formula-tag">=XLOOKUP(I2, SKU_Master!$A$2:$A$23, SKU_Master!$K$2:$K$23, "Status Unknown")</span>.<br>3. Notice: No column index numbers to count, exact match is automatic, and error text is built right into the formula.<br>4. Fill down to row 30,729.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 20 (Learner Practice): Fetching Distributor Credit Terms via XLOOKUP</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, use <span class="kbd">XLOOKUP</span> to pull Column K (<span class="kbd">credit_days_terms</span>) from <span class="kbd">Distributors</span> with fallback "Unknown Terms".</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=XLOOKUP(C2, Distributors!$A$2:$A$801, Distributors!$K$2:$K$801, "Unknown Terms").</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 21 (Learner Practice): Leftward Code Retrieval via XLOOKUP</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Use <span class="kbd">XLOOKUP</span> to search for distributor name <em>"Modern &amp; Co."</em> in Column B and return their code from Column A with a single formula.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=XLOOKUP("Modern & Co.", Distributors!$B$2:$B$801, Distributors!$A$2:$A$801, "Not Found") returns "BF-DST-00002".</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 8: Resolving Inconsistent Keys -->
+      <div class="slide-card" id="slide-8">
+        <span class="topic-tag">Sub-Topic 8: Data Hygiene Lookups</span>
+        <h1>Sanitizing Lookups: Casing &amp; Whitespace Traps</h1>
+        <p><strong>Definition:</strong> Embedding text cleaning functions (<span class="kbd">TRIM</span>, <span class="kbd">UPPER</span>) directly inside lookup arguments to match strings plagued by accidental whitespace or casing discrepancies.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A face-recognition terminal at airport immigration: minor variations like wearing glasses or tying hair back are compensated for so the identity matches accurately.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> In <span class="kbd">Primary_Sales</span>, city names contain inconsistencies (e.g., <span class="kbd">"Bengaluru "</span> with a trailing space, <span class="kbd">"mumbai"</span> in lowercase). Looking these up directly in <span class="kbd">City_Demographics</span> results in #N/A errors for over 500 records!
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 22 (Instructor Walkthrough): Embedded TRIM in Lookups</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, look up <span class="kbd">modern_trade_share</span> from <span class="kbd">City_Demographics</span> while embedding <span class="kbd">TRIM</span> and <span class="kbd">PROPER</span> into the lookup key to eliminate spacing errors.</p>
+            <div class="code-snippet">=XLOOKUP(PROPER(TRIM(E2)), City_Demographics!$A$2:$A$51, City_Demographics!$L$2:$L$51, 0)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales Column AG, label 'city_modern_trade_share'.<br>2. In AG2, enter <span class="formula-tag">=XLOOKUP(PROPER(TRIM(E2)), City_Demographics!$A$2:$A$51, City_Demographics!$L$2:$L$51, 0)</span>.<br>3. `TRIM(E2)` removes invisible trailing spaces like "Bengaluru ". `PROPER` capitalizes "mumbai" to "Mumbai".<br>4. Result: Lookups succeed across previously failing records.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 23 (Learner Practice): Auditing Unmapped City Records</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Use a lookup to pull <span class="kbd">population_lakhs</span> into <span class="kbd">Primary_Sales</span>. Apply AutoFilter on the lookup column to isolate remaining unmapped cities (e.g., historical variants like "Madras" or "Calcutta").</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Filter for #N/A or 0. Highlights legacy city names requiring standard alias harmonization.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 24 (Learner Practice): Two-Dimensional Matrix Lookup</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Combine <span class="kbd">INDEX</span> with two <span class="kbd">MATCH</span> functions to look up a value dynamically by matching both SKU code along the row AND attribute name along the column header.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=INDEX(SKU_Master!$A$2:$K$23, MATCH(I2, SKU_Master!$A$2:$A$23, 0), MATCH("cogs_inr", SKU_Master!$A$1:$K$1, 0)). Dynamic 2D lookup.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 9: Capstone Deliverable -->
+      <div class="slide-card" id="slide-9">
+        <span class="topic-tag">Capstone Verification</span>
+        <h1>Day 5 Capstone Deliverable: The Enterprise Data Model</h1>
+        <div class="meta-box">
+          <strong>Task 25: Master Relational Data Model Sign-off</strong><br>
+          Validate Day 5's master enterprise dataset by verifying all 6 relational join gates below.
+        </div>
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px;">
+          <ul style="padding-left: 20px; line-height: 2.2;">
+            <li><strong>Audit Gate 1:</strong> <span class="kbd">Primary_Sales</span> contains verified <span class="kbd">unit_cogs_inr</span> joined from <span class="kbd">SKU_Master</span> across all 30,728 rows.</li>
+            <li><strong>Audit Gate 2:</strong> Total Production COGS (<span class="kbd">billed_units * unit_cogs_inr</span>) and Gross Commercial Profit (<span class="kbd">billed_value_inr - total_cogs</span>) are calculated for every transaction.</li>
+            <li><strong>Audit Gate 3:</strong> Distributor credit limits and partner tenure are joined into <span class="kbd">Primary_Sales</span> from <span class="kbd">Distributors</span>.</li>
+            <li><strong>Audit Gate 4:</strong> Promotional scheme names in <span class="kbd">Trade_Schemes</span> are joined to master SKUs using defensive <span class="kbd">IFERROR</span> wrappers.</li>
+            <li><strong>Audit Gate 5:</strong> All lookups utilize locked absolute range references (<span class="kbd">$</span>) or named ranges, preventing formula drift.</li>
+            <li><strong>Audit Gate 6:</strong> Modern Trade city share is joined from <span class="kbd">City_Demographics</span> using trimmed, sanitized key logic.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <button class="btn btn-secondary" onclick="prevSlide()">&#8592; Previous</button>
+    <div style="font-size: 0.85rem; color: var(--text-muted);" id="slideIndicator">Module 1 of 10</div>
+    <button class="btn" onclick="nextSlide()">Next &#8594;</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const navItems = document.querySelectorAll('.nav-item');
+    const indicator = document.getElementById('slideIndicator');
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      navItems[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      navItems[currentSlide].classList.add('active');
+      indicator.innerText = `Module ${currentSlide + 1} of ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>

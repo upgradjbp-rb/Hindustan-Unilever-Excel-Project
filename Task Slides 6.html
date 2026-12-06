@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 6: Matrix Aggregations (SUMIF, COUNTIF, AVERAGEIF) | upGradX</title>
+  <style>
+    :root {
+      --primary: #001a9c;
+      --primary-dark: #001066;
+      --accent: #ff6b00;
+      --bg: #f4f6fa;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --code-bg: #0f172a;
+      --code-text: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--primary-dark); color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--accent); z-index: 10; }
+    .brand-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .badge { background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .deck-container { flex: 1; display: flex; position: relative; overflow: hidden; }
+    nav.sidebar { width: 320px; background: #fff; border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .nav-header { padding: 16px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .nav-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
+    .nav-item:hover { background: #f8fafc; color: var(--primary); }
+    .nav-item.active { background: #eef2ff; border-left: 4px solid var(--primary); font-weight: 600; color: var(--primary); }
+    main.viewport { flex: 1; padding: 24px; overflow-y: auto; display: flex; justify-content: center; }
+    .slide-card { max-width: 960px; width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 32px; border: 1px solid var(--border); display: none; }
+    .slide-card.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .topic-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.7rem; color: var(--primary-dark); margin-bottom: 12px; }
+    h2 { font-size: 1.25rem; color: #1e293b; margin: 20px 0 10px 0; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    p { line-height: 1.6; margin-bottom: 14px; font-size: 0.95rem; }
+    .meta-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .analogy-box { background: #fffbeb; border-left: 4px solid var(--warning); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .task-container { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .task-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: #fff; }
+    .task-card.demo { border-left: 5px solid var(--primary); background: #fafbff; }
+    .task-card.learner { border-left: 5px solid var(--accent); }
+    .task-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .task-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .task-tag.instructor { background: var(--primary); color: #fff; }
+    .task-tag.independent { background: var(--accent); color: #fff; }
+    .formula-tag { background: #0f172a; color: #38bdf8; font-family: Courier, monospace; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; display: inline-block; margin: 4px 0; }
+    .code-snippet { background: var(--code-bg); color: var(--code-text); padding: 10px 14px; border-radius: 6px; font-family: Courier, monospace; font-size: 0.85rem; margin: 8px 0; overflow-x: auto; }
+    details { margin-top: 10px; cursor: pointer; }
+    details summary { font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+    details p { font-size: 0.85rem; color: #334155; margin-top: 8px; background: #f1f5f9; padding: 10px; border-radius: 4px; }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .kbd { background: #e2e8f0; border-radius: 3px; padding: 2px 5px; font-size: 0.8rem; font-family: monospace; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">
+      upGradX <span>|</span> HUL Executive Sales Analytics Cohort
+      <span class="badge">Day 6 of 10</span>
+    </div>
+    <div style="font-size: 0.85rem; opacity: 0.9;">
+      Focus: <span class="kbd">COUNTIF(S), SUMIF(S), AVERAGEIF(S) & Multi-Condition Matrices</span>
+    </div>
+  </header>
+
+  <div class="deck-container">
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-header">Day 6 Modules</div>
+      <div class="nav-item active" onclick="showSlide(0)">0. Aggregation Architecture</div>
+      <div class="nav-item" onclick="showSlide(1)">1. Single Criteria: COUNTIF (Tasks 1-3)</div>
+      <div class="nav-item" onclick="showSlide(2)">2. Multi-Criteria: COUNTIFS (Tasks 4-6)</div>
+      <div class="nav-item" onclick="showSlide(3)">3. Financial Totals: SUMIF (Tasks 7-9)</div>
+      <div class="nav-item" onclick="showSlide(4)">4. Multi-Condition: SUMIFS (Tasks 10-12)</div>
+      <div class="nav-item" onclick="showSlide(5)">5. Run-Rates: AVERAGEIF(S) (Tasks 13-15)</div>
+      <div class="nav-item" onclick="showSlide(6)">6. Relational Criteria Operators (Tasks 16-18)</div>
+      <div class="nav-item" onclick="showSlide(7)">7. Wildcard Text Matching (Tasks 19-21)</div>
+      <div class="nav-item" onclick="showSlide(8)">8. Executive Matrix Layout (Tasks 22-24)</div>
+      <div class="nav-item" onclick="showSlide(9)">9. Day 6 Capstone Engine (Task 25)</div>
+    </nav>
+
+    <main class="viewport">
+      <!-- Slide 0: Executive Overview -->
+      <div class="slide-card active" id="slide-0">
+        <span class="topic-tag">Executive Overview</span>
+        <h1>Day 6: Matrix Aggregations & Summary Analytics Engines</h1>
+        <div class="meta-box">
+          <p><strong>The Corporate Need:</strong> In FMCG operations, management makes decisions based on high-level category matrices, not individual invoice rows. Directors need to know how much revenue Biscuits generated in North Zone versus South Zone, or what percentage of orders suffered payment delinquency in General Trade.</p>
+          <p><strong>The Operational Requirement:</strong> Today you build structured dynamic summary matrices using Excel's statistical family: <span class="kbd">COUNTIF</span>, <span class="kbd">SUMIF</span>, <span class="kbd">AVERAGEIF</span>, and their multi-criteria siblings (<span class="kbd">IFS</span>). These matrices serve as the calculation back-end that will power your final executive dashboard.</p>
+        </div>
+        <h2>Day 6 Analytical Trajectory</h2>
+        <p>You will execute 25 aggregation challenges across 30,728 sales records, 800 distributors, and 5,508 return shipments to construct a 4-Zone Commercial Summary Engine.</p>
+      </div>
+
+      <!-- Slide 1: COUNTIF -->
+      <div class="slide-card" id="slide-1">
+        <span class="topic-tag">Sub-Topic 1: Frequency Analysis</span>
+        <h1>Single-Condition Counting: The COUNTIF Function</h1>
+        <p><strong>Definition:</strong> Counts the number of cells within a specified range that meet a single textual, numerical, or date criterion: <span class="kbd">=COUNTIF(range, criteria)</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A warehouse manager standing at the delivery bay with a tally counter, clicking the counter only when a crate stamped "Biscuits" comes off the truck.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Supply chain planners need to know invoice frequency per product category: how many times was a consignment dispatched for Biscuits, Snacks, Beverages, and Health Foods during Q1-Q2?
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 1 (Instructor Walkthrough): Category Consignment Frequency</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Create a summary table on a new sheet named <span class="kbd">Commercial_Summary</span>. Use <span class="kbd">COUNTIF</span> to determine total transaction dispatches for each of the 4 product categories in <span class="kbd">Primary_Sales</span>.</p>
+            <div class="code-snippet">=COUNTIF(Primary_Sales!$K$2:$K$30729, A2)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In sheet 'Commercial_Summary', type categories in A2:A5 (Biscuits, Snacks, Beverages, Health Foods).<br>2. In B2, enter <span class="formula-tag">=COUNTIF(Primary_Sales!$K$2:$K$30729, A2)</span>.<br>3. Drag down to B5.<br>4. Result: Biscuits = 15,990 orders, Snacks = 7,388, Beverages = 4,621, Health Foods = 2,335 (Total = 30,728 orders).</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 2 (Learner Practice): Regional Distributor Distribution Count</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Commercial_Summary</span>, count how many active distributors are located in each of the 4 geographic zones (North, South, East, West) from <span class="kbd">Distributors</span> sheet.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=COUNTIF(Distributors!$F$2:$F$801, Zone_Cell). Confirms total partner count across each commercial territory.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 3 (Learner Practice): Return Reason Incident Frequency</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Commercial_Summary</span>, count total logged incidents for each return reason (e.g., "Damaged in Transit", "Wrong SKU Delivered", "Near Expiry") from <span class="kbd">Returns</span> sheet.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=COUNTIF(Returns!$H$2:$H$5509, Reason_Cell). Isolates whether logistics damage or expiry creates more return friction.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: COUNTIFS -->
+      <div class="slide-card" id="slide-2">
+        <span class="topic-tag">Sub-Topic 2: Multi-Criteria Frequency</span>
+        <h1>Multi-Criteria Counting: The COUNTIFS Function</h1>
+        <p><strong>Definition:</strong> Counts the number of rows that satisfy multiple criteria simultaneously across distinct ranges: <span class="kbd">=COUNTIFS(criteria_range1, criteria1, criteria_range2, criteria2, ...)</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A traffic camera flagging vehicles: it counts only cars that are driving over 80 km/h AND running a red light.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Credit managers need to count delinquent orders by zone: how many invoices in the North Zone suffered payment delays greater than 30 days?
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 4 (Instructor Walkthrough): Severe Delinquency by Zone</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Count the number of invoices in <span class="kbd">Primary_Sales</span> originating from <strong>"North"</strong> Zone where <span class="kbd">delinquency_tier = "Severe Default (&gt;30d)"</span>.</p>
+            <div class="code-snippet">=COUNTIFS(Primary_Sales!$G$2:$G$30729, "North", Primary_Sales!$V$2:$V$30729, "Severe Default (>30d)")</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Commercial_Summary, set criteria 1 range to Column G (Zone).<br>2. Set criteria 1 to "North".<br>3. Set criteria 2 range to Column V (delinquency_tier).<br>4. Set criteria 2 to "Severe Default (&gt;30d)".<br>5. Returns exact frequency of high-risk defaults in the North territory.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 5 (Learner Practice): Modern Trade Penetration by Zone</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Count how many distributors operate under channel type <strong>"GT+MT"</strong> located in <strong>"Tier 1"</strong> cities using <span class="kbd">COUNTIFS</span> on <span class="kbd">Distributors</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=COUNTIFS(Distributors!$H$2:$H$801, "GT+MT", Distributors!$E$2:$E$801, "Tier 1"). Isolates modern retail infrastructure.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 6 (Learner Practice): Promotional Scheme SKU Coverage</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Trade_Schemes</span>, count how many schemes were executed for <strong>"Biscuits"</strong> where <span class="kbd">scheme_type = "Volume Discount"</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=COUNTIFS(Trade_Schemes!$E$2:$E$95, "Biscuits", Trade_Schemes!$C$2:$C$95, "Volume Discount").</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: SUMIF -->
+      <div class="slide-card" id="slide-3">
+        <span class="topic-tag">Sub-Topic 3: Financial Summation</span>
+        <h1>Single-Condition Financial Totals: The SUMIF Function</h1>
+        <p><strong>Definition:</strong> Sums values from a designated numeric range based on whether corresponding cells in an evaluation range meet a single criterion: <span class="kbd">=SUMIF(range, criteria, [sum_range])</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A food delivery company summing gross billings: filtering the transaction log for only orders marked "Pizza" and adding up their totals.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Executive leadership needs total top-line billed revenue per product category to assess which category drives corporate cash flow.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 7 (Instructor Walkthrough): Category Primary Billed Revenue</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Commercial_Summary</span>, calculate total primary billed revenue (<span class="kbd">billed_value_inr</span>) for each category in <span class="kbd">Primary_Sales</span>.</p>
+            <div class="code-snippet">=SUMIF(Primary_Sales!$K$2:$K$30729, A2, Primary_Sales!$Q$2:$Q$30729)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Column C, header: 'total_billed_inr'.<br>2. In C2, enter <span class="formula-tag">=SUMIF(Primary_Sales!$K$2:$K$30729, A2, Primary_Sales!$Q$2:$Q$30729)</span>.<br>3. Copy down.<br>4. Result: Biscuits = ₹68.54 Cr, Snacks = ₹31.99 Cr, Beverages = ₹13.11 Cr, Health Foods = ₹6.42 Cr.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 8 (Learner Practice): Category Volume in Billed Cases</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Commercial_Summary</span>, sum total physical consignment volume (<span class="kbd">billed_cases</span>) for each category using <span class="kbd">SUMIF</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=SUMIF(Primary_Sales!$K$2:$K$30729, A2, Primary_Sales!$N$2:$N$30729). Biscuits moves ~29.2 Lakh cases; Health Foods moves ~84.7K cases.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 9 (Learner Practice): Financial Loss by Return Reason</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Commercial_Summary</span>, sum the total financial value of returns (<span class="kbd">return_value_inr</span>) for each return reason in <span class="kbd">Returns</span> sheet.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=SUMIF(Returns!$H$2:$H$5509, Reason_Cell, Returns!$G$2:$G$5509). Surfaces financial loss from transit damage vs near-expiry.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: SUMIFS -->
+      <div class="slide-card" id="slide-4">
+        <span class="topic-tag">Sub-Topic 4: Multi-Dimensional Financials</span>
+        <h1>Multi-Condition Revenue Modeling: The SUMIFS Function</h1>
+        <p><strong>Definition:</strong> Sums a numeric range where multiple conditions across multiple columns must all be met: <span class="kbd">=SUMIFS(sum_range, criteria_range1, criteria1, criteria_range2, criteria2, ...)</span>.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> An auditor calculating payroll: summing overtime wages only for employees who work in the Warehouse Department AND are stationed on the Night Shift.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> National Sales Heads need a 4x4 matrix: Billed Revenue broken down by Category along the rows, and by Zone (North, South, East, West) along the columns.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 10 (Instructor Walkthrough): Building the 2D Category x Zone Matrix</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Construct a 2D matrix on <span class="kbd">Commercial_Summary</span>: Rows = Categories ($A2), Columns = Zones (B$1:E$1). Populate with a single mixed-reference <span class="kbd">SUMIFS</span> formula.</p>
+            <div class="code-snippet">=SUMIFS(Primary_Sales!$Q$2:$Q$30729, Primary_Sales!$K$2:$K$30729, $A2, Primary_Sales!$G$2:$G$30729, B$1)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In row 1 (B1:E1), enter: East, North, South, West.<br>2. In column A (A2:A5), list the 4 categories.<br>3. In B2, enter the formula: sum_range is locked $Q$2:$Q$30729; category criteria is column-locked `$A2`; zone criteria is row-locked `B$1`.<br>4. Copy across B2:E2, then down to row 5. The full 16-cell financial matrix populates dynamically.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 11 (Learner Practice): Channel Contribution Revenue Matrix</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Build a 2D matrix showing total billed revenue by Category (Rows) across Channel Types (Columns: "GT", "GT+MT") using <span class="kbd">SUMIFS</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=SUMIFS(Primary_Sales!$Q$2:$Q$30729, Primary_Sales!$K$2:$K$30729, $A2, Primary_Sales!$H$2:$H$30729, B$1). Reveals General Trade vs Modern Trade revenue splits.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 12 (Learner Practice): At-Risk Delinquent Billed Value</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Calculate the total billed INR at risk for invoices flagged as <strong>"STOP SHIPMENT"</strong> in each of the 4 geographic zones using <span class="kbd">SUMIFS</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=SUMIFS(Primary_Sales!$Q$2:$Q$30729, Primary_Sales!$G$2:$G$30729, Zone_Cell, Primary_Sales!$W$2:$W$30729, "STOP SHIPMENT"). Quantifies stop-shipment debt exposure per zone.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: AVERAGEIF & AVERAGEIFS -->
+      <div class="slide-card" id="slide-5">
+        <span class="topic-tag">Sub-Topic 5: Conditional Benchmarks</span>
+        <h1>Operational Run-Rates: AVERAGEIF &amp; AVERAGEIFS</h1>
+        <p><strong>Definition:</strong> Calculates the arithmetic mean of cells meeting single or multiple conditions, filtering out irrelevant rows before averaging.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Calculating average team bowling speed in cricket, but filtering out the spin bowlers to measure only the pace attack.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Commercial finance needs to know: what is the average invoice value in each category, and does actual payment turnaround vary by zone?
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 13 (Instructor Walkthrough): Average Payment Days by Geographic Zone</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Commercial_Summary</span>, calculate the average actual payment turnaround (<span class="kbd">actual_payment_days</span>) for each of the 4 zones in <span class="kbd">Primary_Sales</span>.</p>
+            <div class="code-snippet">=AVERAGEIF(Primary_Sales!$G$2:$G$30729, A2, Primary_Sales!$S$2:$S$30729)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Commercial_Summary, list zones in A8:A11.<br>2. In B8, enter <span class="formula-tag">=AVERAGEIF(Primary_Sales!$G$2:$G$30729, A8, Primary_Sales!$S$2:$S$30729)</span>.<br>3. Copy down.<br>4. Result: East = 32.1 days, North = 33.0 days, West = 33.6 days, South = 34.2 days. Shows South Zone has the slowest cash collections.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 14 (Learner Practice): Average Consignment Size by Category</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Calculate the average consignment invoice value (<span class="kbd">billed_value_inr</span>) for each product category using <span class="kbd">AVERAGEIF</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=AVERAGEIF(Primary_Sales!$K$2:$K$30729, Category_Cell, Primary_Sales!$Q$2:$Q$30729). Biscuits and Snacks average ~₹42K/order; Beverages and Health Foods average ~₹27K-₹28K.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 15 (Learner Practice): Multi-Criteria Collection Lag via AVERAGEIFS</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, calculate average payment days for <strong>"Biscuits"</strong> consignments billed under <strong>"GT"</strong> channel in <strong>"Tier 1"</strong> cities using <span class="kbd">AVERAGEIFS</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=AVERAGEIFS(Primary_Sales!$S$2:$S$30729, Primary_Sales!$K$2:$K$30729, "Biscuits", Primary_Sales!$H$2:$H$30729, "GT").</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Logical Comparison Operators -->
+      <div class="slide-card" id="slide-6">
+        <span class="topic-tag">Sub-Topic 6: Comparison Operators</span>
+        <h1>Threshold Aggregations: Using &gt;, &lt;, &lt;&gt; Operators</h1>
+        <p><strong>Definition:</strong> Embedding mathematical comparison operators enclosed in quotation marks (e.g., <span class="kbd">"&gt;50000"</span>, <span class="kbd">"&lt;=" &amp; Cell</span>) into aggregation criteria.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A bank teller totaling only large cash deposits exceeding ₹50,000 to comply with anti-money laundering reporting thresholds.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL needs to separate major wholesale consignments from smaller routine replenishments: what is the total revenue generated by orders exceeding ₹1,00,000?
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 16 (Instructor Walkthrough): Revenue from High-Value Consignments</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, calculate the sum of <span class="kbd">billed_value_inr</span> for all orders where invoice value is <strong>&gt; ₹1,00,000</strong> using <span class="kbd">SUMIF</span> with comparison operators.</p>
+            <div class="code-snippet">=SUMIF(Primary_Sales!$Q$2:$Q$30729, "&gt;100000")</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In summary cell, enter <span class="formula-tag">=SUMIF(Primary_Sales!$Q$2:$Q$30729, "&gt;100000")</span>.<br>2. Notice: When range and sum_range are the same column, the third argument is optional.<br>3. Evaluates bulk institutional order volume across the enterprise.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 17 (Learner Practice): Cell-Referenced Dynamic Thresholds</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Store a threshold value (e.g., 200 cases) in cell <span class="kbd">Z1</span>. Calculate total billed value for orders with <span class="kbd">billed_cases &gt;= Z1</span> using string concatenation (<span class="kbd">"&gt;=" &amp; $Z$1</span>).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=SUMIF(Primary_Sales!$N$2:$N$30729, "&gt;=" &amp; $Z$1, Primary_Sales!$Q$2:$Q$30729). Enables dynamic threshold scenario testing.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 18 (Learner Practice): Excluded Condition Aggregations</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, sum total returned value for all reasons <em>excluding</em> transit damage: use operator <span class="kbd">"&lt;&gt;Damaged in Transit"</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=SUMIF(Returns!$H$2:$H$5509, "&lt;&gt;Damaged in Transit", Returns!$G$2:$G$5509). Isolates manufacturing and ordering errors.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Wildcards -->
+      <div class="slide-card" id="slide-7">
+        <span class="topic-tag">Sub-Topic 7: Wildcard Matching</span>
+        <h1>Partial Text Matching: Wildcard Aggregations (* and ?)</h1>
+        <p><strong>Definition:</strong> Using the asterisk (<span class="kbd">*</span>) to represent any sequence of characters and question mark (<span class="kbd">?</span>) to represent any single character within criteria strings.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Searching your inbox for "Flight*": it finds emails with "Flight Confirmation", "Flight Itinerary", and "Flight Ticket".
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Brand teams manage multiple pack sizes under the Marie brand (e.g., "Marie Gold 200g", "Marie Gold 400g"). They need total brand revenue without listing each individual SKU variant.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 19 (Instructor Walkthrough): Wildcard Summation by Brand Pattern</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, calculate total billed revenue for all products belonging to the <strong>Marie</strong> brand family using wildcard <span class="kbd">"Marie*"</span> on <span class="kbd">sku_name</span>.</p>
+            <div class="code-snippet">=SUMIF(Primary_Sales!$J$2:$J$30729, "Marie*", Primary_Sales!$Q$2:$Q$30729)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In summary table, enter <span class="formula-tag">=SUMIF(Primary_Sales!$J$2:$J$30729, "Marie*", Primary_Sales!$Q$2:$Q$30729)</span>.<br>2. Column J contains 'sku_name'.<br>3. Excel matches "Marie Gold 200g" and "Marie Gold 400g" together.<br>4. Returns total revenue for the entire Marie brand umbrella.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 20 (Learner Practice): Aggregating Gram Pack Sizes</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Count how many transactions in <span class="kbd">Primary_Sales</span> involve 250g packs across all brands using wildcard criterion <span class="kbd">"*250g*"</span> on Column M (<span class="kbd">pack_size</span>).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=COUNTIF(Primary_Sales!$M$2:$M$30729, "*250g*"). Aggregates Glucose 250g, Digestive 250g, and other 250g lines.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 21 (Learner Practice): Wildcard Partner Name Aggregations</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, count how many partner business names contain the word <strong>"Enterprises"</strong> using <span class="kbd">"*Enterprises*"</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=COUNTIF(Distributors!$B$2:$B$801, "*Enterprises*"). Identifies corporate enterprise partners across the registry.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 8: Executive Matrix Layout -->
+      <div class="slide-card" id="slide-8">
+        <span class="topic-tag">Sub-Topic 8: Presentation Architecture</span>
+        <h1>Designing Executive Summary Matrix Blocks</h1>
+        <p><strong>Definition:</strong> Combining dynamic aggregation formulas into structured corporate tables complete with totals, contribution percentages, and visual summary formatting.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A quarterly nutrition label on packaged food: clearly listing calories, fats, proteins, and daily value percentages in a standardized grid.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Unorganized formula results scattered across cells confuse stakeholders. Commercial analysts must organize summaries into an executive layout ready to feed pivot cards and dashboards.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 22 (Instructor Walkthrough): Category Revenue &amp; Contribution Block</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Construct a summary table with columns: Category, Total Billed INR, Order Count, and % of Total National Revenue. Add a bottom total row verified with <span class="kbd">SUM</span>.</p>
+            <div class="code-snippet">
+Revenue: =SUMIF(Primary_Sales!$K$2:$K$30729, A2, Primary_Sales!$Q$2:$Q$30729)<br>
+% Share: =C2 / $C$6
+            </div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In C6, enter <span class="formula-tag">=SUM(C2:C5)</span> to calculate total national revenue (~₹171.8 Cr).<br>2. In D2, enter <span class="formula-tag">=C2 / $C$6</span>.<br>3. Format as Percentage (1 decimal).<br>4. Observe: Biscuits accounts for ~39.9% of company revenue, Snacks ~18.6%, Beverages ~7.6%, Health Foods ~3.7%.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 23 (Learner Practice): Zone Performance Summary Table</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Build a 4-row summary table for the 4 Zones: calculate Total Billed INR, Total Billed Cases, and Average Actual Payment Days for each zone.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Combine SUMIF for revenue, SUMIF for cases, and AVERAGEIF for payment days across East, North, South, and West.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 24 (Learner Practice): Trapping Matrix Formula Drift</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Perform a formula integrity check: ensure the sum of category revenues in your summary table exactly matches the overall <span class="kbd">=SUM(Primary_Sales!Q2:Q30729)</span> down to the rupee.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=ROUND(SUM(C2:C5), 2) = ROUND(SUM(Primary_Sales!$Q$2:$Q$30729), 2) evaluates to TRUE, proving zero formula drift or omitted rows.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 9: Capstone Deliverable -->
+      <div class="slide-card" id="slide-9">
+        <span class="topic-tag">Capstone Verification</span>
+        <h1>Day 6 Capstone Deliverable: Commercial Summary Engine</h1>
+        <div class="meta-box">
+          <strong>Task 25: Master Multi-Condition Commercial Engine Sign-off</strong><br>
+          Validate Day 6's summary aggregation architecture by confirming all 6 criteria below.
+        </div>
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px;">
+          <ul style="padding-left: 20px; line-height: 2.2;">
+            <li><strong>Audit Gate 1:</strong> Sheet <span class="kbd">Commercial_Summary</span> exists and contains an active 4-Category performance summary table.</li>
+            <li><strong>Audit Gate 2:</strong> Total Billed Revenue and Order Counts are dynamically populated using <span class="kbd">SUMIF</span> and <span class="kbd">COUNTIF</span>.</li>
+            <li><strong>Audit Gate 3:</strong> A 2D Matrix (Category &times; Zone) is populated using a single mixed-reference <span class="kbd">SUMIFS</span> formula.</li>
+            <li><strong>Audit Gate 4:</strong> Average payment turnaround per zone is calculated using <span class="kbd">AVERAGEIF</span>, showing South Zone as the slowest collections market.</li>
+            <li><strong>Audit Gate 5:</strong> Return value loss per return reason is dynamically aggregated from <span class="kbd">Returns</span> sheet using <span class="kbd">SUMIF</span>.</li>
+            <li><strong>Audit Gate 6:</strong> Matrix totals reconcile with zero rupee variance against raw transactional sheet totals.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <button class="btn btn-secondary" onclick="prevSlide()">&#8592; Previous</button>
+    <div style="font-size: 0.85rem; color: var(--text-muted);" id="slideIndicator">Module 1 of 10</div>
+    <button class="btn" onclick="nextSlide()">Next &#8594;</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const navItems = document.querySelectorAll('.nav-item');
+    const indicator = document.getElementById('slideIndicator');
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      navItems[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      navItems[currentSlide].classList.add('active');
+      indicator.innerText = `Module ${currentSlide + 1} of ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 2: Report Styling, Formatting & Visual Exception Auditing | upGradX</title>
+  <style>
+    :root {
+      --primary: #001a9c;
+      --primary-dark: #001066;
+      --accent: #ff6b00;
+      --bg: #f4f6fa;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --code-bg: #0f172a;
+      --code-text: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--primary-dark); color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--accent); z-index: 10; }
+    .brand-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .badge { background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .deck-container { flex: 1; display: flex; position: relative; overflow: hidden; }
+    nav.sidebar { width: 320px; background: #fff; border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .nav-header { padding: 16px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .nav-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
+    .nav-item:hover { background: #f8fafc; color: var(--primary); }
+    .nav-item.active { background: #eef2ff; border-left: 4px solid var(--primary); font-weight: 600; color: var(--primary); }
+    main.viewport { flex: 1; padding: 24px; overflow-y: auto; display: flex; justify-content: center; }
+    .slide-card { max-width: 960px; width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 32px; border: 1px solid var(--border); display: none; }
+    .slide-card.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .topic-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.7rem; color: var(--primary-dark); margin-bottom: 12px; }
+    h2 { font-size: 1.25rem; color: #1e293b; margin: 20px 0 10px 0; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    p { line-height: 1.6; margin-bottom: 14px; font-size: 0.95rem; }
+    .meta-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .analogy-box { background: #fffbeb; border-left: 4px solid var(--warning); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .task-container { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .task-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: #fff; }
+    .task-card.demo { border-left: 5px solid var(--primary); background: #fafbff; }
+    .task-card.learner { border-left: 5px solid var(--accent); }
+    .task-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .task-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .task-tag.instructor { background: var(--primary); color: #fff; }
+    .task-tag.independent { background: var(--accent); color: #fff; }
+    .code-snippet { background: var(--code-bg); color: var(--code-text); padding: 10px 14px; border-radius: 6px; font-family: Courier, monospace; font-size: 0.85rem; margin: 8px 0; overflow-x: auto; }
+    details { margin-top: 10px; cursor: pointer; }
+    details summary { font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+    details p { font-size: 0.85rem; color: #334155; margin-top: 8px; background: #f1f5f9; padding: 10px; border-radius: 4px; }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .kbd { background: #e2e8f0; border-radius: 3px; padding: 2px 5px; font-size: 0.8rem; font-family: monospace; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">
+      upGradX <span>|</span> HUL Executive Sales Analytics Cohort
+      <span class="badge">Day 2 of 10</span>
+    </div>
+    <div style="font-size: 0.85rem; opacity: 0.9;">
+      Focus: <span class="kbd">Visual Hierarchy, Financial Formats & Exception Audits</span>
+    </div>
+  </header>
+
+  <div class="deck-container">
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-header">Day 2 Modules</div>
+      <div class="nav-item active" onclick="showSlide(0)">0. Day 2 Overview & Objectives</div>
+      <div class="nav-item" onclick="showSlide(1)">1. Alignment & Wrapping (Tasks 1-3)</div>
+      <div class="nav-item" onclick="showSlide(2)">2. Financial Number Formats (Tasks 4-6)</div>
+      <div class="nav-item" onclick="showSlide(3)">3. Borders & Cell Hierarchies (Tasks 7-9)</div>
+      <div class="nav-item" onclick="showSlide(4)">4. Highlight Cell Rules (Tasks 10-12)</div>
+      <div class="nav-item" onclick="showSlide(5)">5. Top / Bottom Ranking (Tasks 13-15)</div>
+      <div class="nav-item" onclick="showSlide(6)">6. Data Bars & Heatmaps (Tasks 16-18)</div>
+      <div class="nav-item" onclick="showSlide(7)">7. Icon Sets & Risk Status (Tasks 19-21)</div>
+      <div class="nav-item" onclick="showSlide(8)">8. Executive Summary Cards (Tasks 22-24)</div>
+      <div class="nav-item" onclick="showSlide(9)">9. Day 2 Capstone Deliverable (Task 25)</div>
+    </nav>
+
+    <main class="viewport">
+      <!-- Slide 0: Executive Overview -->
+      <div class="slide-card active" id="slide-0">
+        <span class="topic-tag">Executive Overview</span>
+        <h1>Day 2: Report Styling, Professional Standards & Anomaly Alerting</h1>
+        <div class="meta-box">
+          <p><strong>The Corporate Need:</strong> Raw data dumps are unreadable for decision-makers. In an FMCG network of 800 distributors and ₹1,200 Cr ARR, critical signals like delayed payments, negative-margin product lines, and unvisited territories get lost in plain white grid lines.</p>
+          <p><strong>The Analyst's Responsibility:</strong> Today, we elevate the cleaned workbook into an executive-grade operational briefing sheet by applying rigorous financial formatting, clear visual hierarchy, and conditional logic that automatically surfaces risks.</p>
+        </div>
+        <h2>Day 2 Learning Trajectory</h2>
+        <p>You will master standard corporate typographic styling, custom number formatting (Lakhs, Currency, Percentages), and configure 12+ business alert rules using Excel's Conditional Formatting engine.</p>
+      </div>
+
+      <!-- Slide 1: Alignment, Merging & Text Wrapping -->
+      <div class="slide-card" id="slide-1">
+        <span class="topic-tag">Sub-Topic 1: Typography & Text Alignment</span>
+        <h1>Text Alignment, Text Wrapping & Title Presentation</h1>
+        <p><strong>Definition:</strong> Structuring cell contents using vertical and horizontal alignment, text wrapping to fit long headers, and non-destructive title formatting (Center Across Selection).</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A newspaper headline layout: articles are neatly justified, column headers are multi-line to save horizontal space, and banner titles stay centered across sections.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Enterprise exports generate extremely wide headers (e.g., `secondary_price_per_unit`, `last_asm_visit_days_ago`). Columns stretched wide make tables difficult to view on one screen; shrinking columns truncates labels into unreadable abbreviations.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 1 (Instructor Walkthrough): Standardizing Header Row Typography</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span> sheet, configure row 1 headers: apply <strong>Wrap Text</strong>, set row height to 32pt, apply <strong>Middle Align</strong> + <strong>Center</strong>, and bold text.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select Row 1 in sheet 'Distributors'.<br>2. On Home Tab, click <strong>Wrap Text</strong>.<br>3. In the Alignment block, click <strong>Middle Align</strong> and <strong>Center</strong>.<br>4. Change Row Height to 32 (Home -> Format -> Row Height).<br>5. Autofit columns (Alt + H + O + I) to see clean, two-line compact headers without truncation.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 2 (Learner Practice): Header Compactness in SKU Master</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, apply text wrapping and middle alignment to row 1. Adjust column widths so long headers like `billing_price_per_unit` fit on two lines without extending column width past 14 characters.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Columns F to J become compact (~12-14 width), readable across two lines, keeping all 11 columns visible on a standard 14-inch screen.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 3 (Learner Practice): Professional Sheet Title Banner</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Insert a new row at the very top of <span class="kbd">Benchmarks</span>. Type <em>"HUL NATIONAL FMCG PERFORMANCE BENCHMARKS - FY26"</em>. Format it using <strong>Center Across Selection</strong> from A1:F1 (instead of Merge & Center to protect sorting).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select A1:F1 -> Right-click -> Format Cells (Ctrl + 1) -> Alignment -> Horizontal: <em>Center Across Selection</em> -> Font: 14pt Semi-bold Navy. It centers without merging cells.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Number Formatting -->
+      <div class="slide-card" id="slide-2">
+        <span class="topic-tag">Sub-Topic 2: Financial Precision</span>
+        <h1>Number Formatting: Currency, Decimals & Percentages</h1>
+        <p><strong>Definition:</strong> Formatting cell data to represent true commercial values (Indian Rupee, 2-decimal rates, percentage points) without altering the underlying numeric values.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A receipt showing ₹25.00 vs 25. The mathematical value is identical, but the receipt version communicates legal tender and precision.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> In <span class="kbd">Primary_Sales</span>, billed values appear as raw digits like `81180` instead of `₹81,180.00`. In <span class="kbd">SKU_Master</span>, target margins like `0.091` look like zero to sales reps instead of `9.1%`.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 4 (Instructor Walkthrough): INR Financial Formatting</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, format Column Q (<span class="kbd">billed_value_inr</span>) with standard Indian Rupee notation (<span class="kbd">₹#,##,##0</span>) and Column P (<span class="kbd">billing_price_per_unit</span>) to 2 decimals.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select Column Q (Q2:Q30729).<br>2. Press <span class="kbd">Ctrl + 1</span> -> Number -> Currency -> Symbol: ₹ (English India), Decimals: 0.<br>3. Select Column P -> Set Number format to 2 decimal places.<br>4. Check that large invoice values (e.g., ₹1,85,420) are instantly readable.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 5 (Learner Practice): Percentage Alignment in SKU Master</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, format Column J (<span class="kbd">target_margin_pct</span>) as a percentage with exactly 1 decimal place (e.g., 9.1%, -7.4%).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Highlight J2:J23 -> Press Ctrl + Shift + % (or Format Cells -> Percentage -> 1 decimal). Negative values appear cleanly as -9.1%.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 6 (Learner Practice): Credit Limit Denomination in Lakhs</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, format Column J (<span class="kbd">credit_limit_lakhs</span>) with custom format <span class="kbd">0.0 "Lakhs"</span> so values show as `13.4 Lakhs` while remaining fully usable in math calculations.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select J2:J801 -> Ctrl + 1 -> Custom -> Enter: <span class="kbd">0.0 "Lakhs"</span>. Every cell now explicitly states its financial scale.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Borders & Cell Hierarchies -->
+      <div class="slide-card" id="slide-3">
+        <span class="topic-tag">Sub-Topic 3: Visual Structure</span>
+        <h1>Borders, Corporate Fills & Row Banding</h1>
+        <p><strong>Definition:</strong> Utilizing subtle grid borders, contrasting header fills, and zebra striping to reduce cognitive strain when scanning wide datasets.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Highway lane dividers: solid white shoulder lines keep traffic contained, while dashed middle lines keep drivers in lane over long drives.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Default Excel grid lines are faint grey. In an 800-row table like <span class="kbd">Distributors</span>, eyes wander horizontally across rows, leading to misaligned reads between distributor names and credit terms.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 7 (Instructor Walkthrough): Professional Executive Palette</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, apply corporate executive styling: Deep Navy fill (`#001A9C`) with white bold text on headers, light grey bottom borders (`#E2E8F0`) between rows, and a clean double-line bottom summary border.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select A1:K1 in SKU_Master.<br>2. Fill Color: Dark Navy; Font: White Bold.<br>3. Select A2:K23 -> Add thin horizontal borders.<br>4. Select row 23 -> Apply 'Bottom Double Border' for accounting closure.<br>5. Turn off default gridlines on View tab to check the clean layout.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 8 (Learner Practice): Table Banding in Distributors Master</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, format the table with subtle alternating row banding (Zebra striping) using an official Excel Table style (e.g., Table Style Light 9 or 13) or manual conditional fill.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Apply Table style with banded rows, or conditional formula `=ISEVEN(ROW())` with light grey fill (`#F8FAFC`). Scanning across 13 columns is now effortless.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 9 (Learner Practice): Benchmarks Visual Matrix</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Benchmarks</span>, format each operational area (Sales Growth, Distributor Health, Trade Promotions) with distinct soft-colored category side-borders to visually separate business sections.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Apply thick left borders: Blue for Sales Growth, Orange for Distributor Health, Green for Trade Promotions. Sections stand out clearly.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Highlight Cell Rules -->
+      <div class="slide-card" id="slide-4">
+        <span class="topic-tag">Sub-Topic 4: Conditional Logic</span>
+        <h1>Conditional Formatting: Highlight Cell Rules</h1>
+        <p><strong>Definition:</strong> Automatically applying background and font colors to cells when their contents meet specific logical criteria (&gt;, &lt;, Between, Equal to, or Text Contains).</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A hospital vitals monitor: heart rate is green in normal ranges, flashes yellow when elevated, and turns bright red in an emergency.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL sales directors need to instantly flag field neglect: any distributor not visited by an Area Sales Manager (ASM) in over 60 days is at risk of competitor poaching or unpaid accounts.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 10 (Instructor Walkthrough): ASM Field Inactivity Warning</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, highlight all distributors in Column L (<span class="kbd">last_asm_visit_days_ago</span>) where the value exceeds <strong>60 days</strong> using Soft Red Fill with Dark Red Text.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select L2:L801 in 'Distributors'.<br>2. Go to Home -> Conditional Formatting -> Highlight Cells Rules -> Greater Than...<br>3. Enter `60`.<br>4. Select 'Light Red Fill with Dark Red Text' -> Click OK.<br>5. Overdue accounts stand out immediately for regional reviews.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 11 (Learner Practice): Severe Payment Delay Triage</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, apply a Highlight Cells rule on Column S (<span class="kbd">actual_payment_days</span>) to highlight any invoice that took <strong>greater than 45 days</strong> to settle.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select S2:S30729 -> Conditional Formatting -> Highlight Cells Rules -> Greater Than 45. Flags distributors straining trade credit terms.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 12 (Learner Practice): Return Reasons Severity Flag</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, apply a Text That Contains rule to Column H (<span class="kbd">return_reason</span>): highlight every row with <strong>'Damaged in Transit'</strong> in Soft Yellow, and <strong>'Quality Complaint'</strong> in Soft Red.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Conditional Formatting -> Highlight Cells Rules -> Text that Contains: 'Damaged in Transit' (Yellow), then repeat for 'Quality Complaint' (Red).</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: Top / Bottom Rules -->
+      <div class="slide-card" id="slide-5">
+        <span class="topic-tag">Sub-Topic 5: Ranking Rules</span>
+        <h1>Top / Bottom Rules & Statistical Outliers</h1>
+        <p><strong>Definition:</strong> Dynamic conditional formatting that ranks values across a population and highlights the top/bottom N items, top/bottom percentage, or above/below the dataset average.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> School board exam rankings: the top 5% receive distinction awards, while the bottom 10% receive targeted remedial support.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Commercial finance needs to know which 10% of distributors hold the bulk of total credit limit exposure across the enterprise.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 13 (Instructor Walkthrough): Top 10% Credit Limit Exposure</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, apply a <strong>Top 10%</strong> rule to Column J (<span class="kbd">credit_limit_lakhs</span>) with a distinct Purple fill to surface major credit exposures.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select J2:J801.<br>2. Home -> Conditional Formatting -> Top/Bottom Rules -> Top 10%...<br>3. Click Custom Format -> Fill: Soft Purple (`#EDE9FE`), Font: Dark Purple (`#5B21B6`).<br>4. Accounts holding credit limits of ₹25L–₹115L are clearly flagged.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 14 (Learner Practice): Below-Average Metro Penetration</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">City_Demographics</span>, highlight cities in Column J (<span class="kbd">bharat_foods_penetration</span>) that fall <strong>Below Average</strong> across the national footprint.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select J2:J51 -> Conditional Formatting -> Top/Bottom Rules -> Below Average -> Soft Red Fill. Highlights markets needing distribution drives.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 15 (Learner Practice): Top 10 Bulk Return Incidents</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Returns</span>, apply a <strong>Top 10 Items</strong> rule to Column F (<span class="kbd">return_cases</span>) to surface the ten single largest warehouse return shipments.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select F2:F5509 -> Top/Bottom Rules -> Top 10 Items -> Red Border + Bold Text. Flags the largest individual return shipments.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Data Bars & Heatmaps -->
+      <div class="slide-card" id="slide-6">
+        <span class="topic-tag">Sub-Topic 6: Visual Scaling</span>
+        <h1>Data Bars & Gradient Color Scales (Heatmaps)</h1>
+        <p><strong>Definition:</strong> Rendering in-cell mini horizontal bar charts (Data Bars) or color gradients (Heatmaps) where cell shade indicates its relative magnitude.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A weather map: high-temperature heatwave zones glow dark red while cooler regions transition into mild greens and blues.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL launched several new SKUs in Health Foods and Snacks where target margins are negative (`-9.1%`, `-7.4%`). Leadership needs an immediate visual heatmap of profitable vs margin-dilutive SKUs.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 16 (Instructor Walkthrough): SKU Target Margin Heatmap</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, apply a <strong>3-Color Scale (Green-Yellow-Red)</strong> on Column J (<span class="kbd">target_margin_pct</span>) with 0% set to Midpoint Yellow, high positive margins in Green, and negative margins in Red.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select J2:J23 in SKU_Master.<br>2. Conditional Formatting -> Color Scales -> More Rules.<br>3. Minimum: Lowest Value (Red). Midpoint: Number = `0` (Yellow). Maximum: Highest Value (Green).<br>4. Click OK. Margins from -9.1% to +21.2% display an intuitive profit spectrum.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 17 (Learner Practice): In-Cell Data Bars for Scheme Budgets</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Trade_Schemes</span>, apply <strong>Soft Blue Gradient Data Bars</strong> to Column M (<span class="kbd">scheme_cost_inr</span>) to visualize the relative budget allocation across all 94 schemes.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select M2:M95 -> Conditional Formatting -> Data Bars -> Gradient Fill Blue. High-cost schemes (₹80K+) display long bars; smaller schemes show short bars.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 18 (Learner Practice): Modern Trade Share Heatmap</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">City_Demographics</span>, apply a <strong>2-Color Green Gradient Scale</strong> to Column L (<span class="kbd">modern_trade_share</span>) to highlight cities where retail is modernizing rapidly.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select L2:L51 -> Conditional Formatting -> Color Scales -> White to Dark Green. Modern Trade strongholds (e.g., Gurugram 32.5%, Bengaluru) show dark green.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Icon Sets -->
+      <div class="slide-card" id="slide-7">
+        <span class="topic-tag">Sub-Topic 7: KPI Dashboards</span>
+        <h1>Icon Sets & Multi-Condition Traffic Lights</h1>
+        <p><strong>Definition:</strong> Embedding directional arrows, traffic lights, or checkmarks into cells based on user-defined statistical thresholds.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A traffic signal: Green means proceed safely, Amber means caution/prepare to stop, Red means full stop immediately.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Field sales managers need a quick visual rating for distributor operational health: High tenure (&ge;8 yrs) is Gold, Medium tenure (3–8 yrs) is Silver, and New/Struggling (&lt;3 yrs) requires onboarding attention.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 19 (Instructor Walkthrough): Distributor Tenure Status Lights</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, apply a <strong>3-Traffic Light (Unrimmed) Icon Set</strong> to Column I (<span class="kbd">tenure_years</span>): Green &ge; 8 years, Yellow between 3 and 8 years, Red &lt; 3 years.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select I2:I801.<br>2. Conditional Formatting -> Icon Sets -> More Rules.<br>3. Choose 3 Traffic Lights.<br>4. Change Type dropdowns to <strong>Number</strong> (not Percent!).<br>5. Green: `>= 8`, Yellow: `< 8 and >= 3`, Red: `< 3`.<br>6. Click OK. Partner longevity is clearly surfaced.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 20 (Learner Practice): Credit Days Terms Tiering</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, apply <strong>3 Directional Arrows</strong> to Column K (<span class="kbd">credit_days_terms</span>): Green (Up Arrow) for conservative 15 days, Yellow (Side Arrow) for 21–30 days, Red (Down Arrow) for high-exposure 45-day accounts.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Icon Sets -> 3 Arrows -> Type: Number. Red: >= 45, Yellow: >= 21 and < 45, Green: < 21. Flags extended credit terms.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 21 (Learner Practice): Competitor Intensity Ratings</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">City_Demographics</span>, apply <strong>5 Star Ratings</strong> (or 5 Bars) to Column K (<span class="kbd">competitor_intensity_1to5</span>) to represent market competition visually.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Select K2:K51 -> Conditional Formatting -> Icon Sets -> 5 Ratings/Stars -> Set thresholds to numbers 5, 4, 3, 2, 1.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 8: Executive Summary Cards -->
+      <div class="slide-card" id="slide-8">
+        <span class="topic-tag">Sub-Topic 8: Dashboard Elements</span>
+        <h1>Executive Summary KPI Cards & Visual Callouts</h1>
+        <p><strong>Definition:</strong> Designing structured headline summary cards combining distinct fills, heavy typography, clear metric labels, and thin border enclosures.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A car dashboard display: speed, fuel level, and oil pressure are prominently framed so the driver can assess status in half a second.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> C-suite leaders do not want to scroll through tables to find total network partner counts, active SKU counts, or national benchmark targets. They need an executive briefing section at the top of the worksheet.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 22 (Instructor Walkthrough): Building a Master KPI Card Block</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Create a 3-column executive metric card block above the Benchmarks table showing: Total Master SKUs (`22`), Total Network Distributors (`800`), and Covered Tier-1/2/3 Cities (`50`).</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In a new or top section, designate a 2x2 cell block for each KPI (e.g., B2:C3).<br>2. Fill with soft corporate slate (`#F1F5F9`), thin slate border.<br>3. Top line: 9pt Grey Caps text ("ACTIVE SKU PORTFOLIO").<br>4. Bottom line: 20pt Bold Navy text ("22").<br>5. Format two adjacent cards for Distributors (800) and Cities (50).</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 23 (Learner Practice): Styling the Benchmark Targets Table</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Benchmarks</span>, format the Benchmark column (Column C) using distinct bold text formatting: green fill for positive growth goals (&ge;85%), and orange badges for ceiling metrics (&le;3.5%).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Row 8 (85% on-time payment) and Row 7 (0.85 Sec/Pri ratio) receive soft green fills; Row 10 (&le;3.5% return rate) receives amber caution styling.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 24 (Learner Practice): Rule Management & Clearing Overlaps</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Use the <strong>Conditional Formatting Rules Manager</strong> (Alt + O + D) to inspect all rules in <span class="kbd">Distributors</span>. Adjust rule precedence and enable 'Stop If True' to prevent conflicting cell formats.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Open Rules Manager -> Select 'This Worksheet'. Reorder rules so critical red exception alerts take priority over row banding or icon sets.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 9: Capstone Milestone -->
+      <div class="slide-card" id="slide-9">
+        <span class="topic-tag">Capstone Verification</span>
+        <h1>Day 2 Capstone Deliverable: The Risk Audit Sheet</h1>
+        <div class="meta-box">
+          <strong>Task 25: Master Executive Styling & Anomaly Audit Sign-off</strong><br>
+          Deliver the styled Day 2 workbook by validating the 6 executive criteria below.
+        </div>
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px;">
+          <ul style="padding-left: 20px; line-height: 2.2;">
+            <li><strong>Audit Gate 1:</strong> All headers in <span class="kbd">SKU_Master</span>, <span class="kbd">Distributors</span>, and <span class="kbd">Benchmarks</span> are wrapped, middle-aligned, and set in corporate dark fills with white bold text.</li>
+            <li><strong>Audit Gate 2:</strong> Monetary values in <span class="kbd">Primary_Sales</span> and <span class="kbd">Trade_Schemes</span> are formatted in standard Indian Rupee notation (<span class="kbd">₹</span>).</li>
+            <li><strong>Audit Gate 3:</strong> <span class="kbd">SKU_Master</span> displays a 3-color heatmap on target margins, clearly separating positive-margin categories from negative-margin launch SKUs.</li>
+            <li><strong>Audit Gate 4:</strong> In <span class="kbd">Distributors</span>, unvisited partners (&gt;60 days) display soft red warning fills, and top 10% credit limits are highlighted.</li>
+            <li><strong>Audit Gate 5:</strong> Distributor longevity has an active 3-Traffic Light icon set applied to tenure years with number thresholds (8 and 3).</li>
+            <li><strong>Audit Gate 6:</strong> Default grid lines are toggled off across all sheets where custom borders and styled tables have been applied.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <button class="btn btn-secondary" onclick="prevSlide()">&#8592; Previous</button>
+    <div style="font-size: 0.85rem; color: var(--text-muted);" id="slideIndicator">Module 1 of 10</div>
+    <button class="btn" onclick="nextSlide()">Next &#8594;</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const navItems = document.querySelectorAll('.nav-item');
+    const indicator = document.getElementById('slideIndicator');
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      navItems[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      navItems[currentSlide].classList.add('active');
+      indicator.innerText = `Module ${currentSlide + 1} of ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>

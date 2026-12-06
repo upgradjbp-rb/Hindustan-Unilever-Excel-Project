@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 3: Data Cleaning, Sheet Linking & Formula Modeling | upGradX</title>
+  <style>
+    :root {
+      --primary: #001a9c;
+      --primary-dark: #001066;
+      --accent: #ff6b00;
+      --bg: #f4f6fa;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --code-bg: #0f172a;
+      --code-text: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--primary-dark); color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--accent); z-index: 10; }
+    .brand-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .badge { background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .deck-container { flex: 1; display: flex; position: relative; overflow: hidden; }
+    nav.sidebar { width: 320px; background: #fff; border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .nav-header { padding: 16px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .nav-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
+    .nav-item:hover { background: #f8fafc; color: var(--primary); }
+    .nav-item.active { background: #eef2ff; border-left: 4px solid var(--primary); font-weight: 600; color: var(--primary); }
+    main.viewport { flex: 1; padding: 24px; overflow-y: auto; display: flex; justify-content: center; }
+    .slide-card { max-width: 960px; width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 32px; border: 1px solid var(--border); display: none; }
+    .slide-card.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .topic-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.7rem; color: var(--primary-dark); margin-bottom: 12px; }
+    h2 { font-size: 1.25rem; color: #1e293b; margin: 20px 0 10px 0; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    p { line-height: 1.6; margin-bottom: 14px; font-size: 0.95rem; }
+    .meta-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .analogy-box { background: #fffbeb; border-left: 4px solid var(--warning); padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 20px; }
+    .task-container { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .task-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: #fff; }
+    .task-card.demo { border-left: 5px solid var(--primary); background: #fafbff; }
+    .task-card.learner { border-left: 5px solid var(--accent); }
+    .task-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .task-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .task-tag.instructor { background: var(--primary); color: #fff; }
+    .task-tag.independent { background: var(--accent); color: #fff; }
+    .formula-tag { background: #0f172a; color: #38bdf8; font-family: Courier, monospace; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; display: inline-block; margin: 4px 0; }
+    .code-snippet { background: var(--code-bg); color: var(--code-text); padding: 10px 14px; border-radius: 6px; font-family: Courier, monospace; font-size: 0.85rem; margin: 8px 0; overflow-x: auto; }
+    details { margin-top: 10px; cursor: pointer; }
+    details summary { font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+    details p { font-size: 0.85rem; color: #334155; margin-top: 8px; background: #f1f5f9; padding: 10px; border-radius: 4px; }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .kbd { background: #e2e8f0; border-radius: 3px; padding: 2px 5px; font-size: 0.8rem; font-family: monospace; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">
+      upGradX <span>|</span> HUL Executive Sales Analytics Cohort
+      <span class="badge">Day 3 of 10</span>
+    </div>
+    <div style="font-size: 0.85rem; opacity: 0.9;">
+      Focus: <span class="kbd">Formula Foundations, Referencing & String Cleaning</span>
+    </div>
+  </header>
+
+  <div class="deck-container">
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-header">Day 3 Modules</div>
+      <div class="nav-item active" onclick="showSlide(0)">0. Day 3 Roadmap & Business Case</div>
+      <div class="nav-item" onclick="showSlide(1)">1. Basic Aggregation Math (Tasks 1-3)</div>
+      <div class="nav-item" onclick="showSlide(2)">2. Text Trimming & Casing (Tasks 4-6)</div>
+      <div class="nav-item" onclick="showSlide(3)">3. Text Slicing: LEFT, MID, RIGHT (Tasks 7-9)</div>
+      <div class="nav-item" onclick="showSlide(4)">4. Text Joining & Key Synthesis (Tasks 10-12)</div>
+      <div class="nav-item" onclick="showSlide(5)">5. Relative vs Absolute Referencing (Tasks 13-15)</div>
+      <div class="nav-item" onclick="showSlide(6)">6. Mixed References: 2D Matrix (Tasks 16-18)</div>
+      <div class="nav-item" onclick="showSlide(7)">7. Inter-Sheet Linking & Margin Spreads (Tasks 19-21)</div>
+      <div class="nav-item" onclick="showSlide(8)">8. Auditing & Dependency Checks (Tasks 22-24)</div>
+      <div class="nav-item" onclick="showSlide(9)">9. Day 3 Capstone Deliverable (Task 25)</div>
+    </nav>
+
+    <main class="viewport">
+      <!-- Slide 0: Executive Overview -->
+      <div class="slide-card active" id="slide-0">
+        <span class="topic-tag">Executive Overview</span>
+        <h1>Day 3: Computational Modeling & Data Hygiene</h1>
+        <div class="meta-box">
+          <p><strong>The Corporate Context:</strong> Now that our HUL dataset is structured and styled, commercial leadership requires granular mathematical insight. We need to calculate value chain margins, verify case packing multipliers, parse product metadata out of messy SKU codes, and build standardized financial calculations.</p>
+          <p><strong>The Core Analytical Goal:</strong> Master the mechanics that govern all Excel calculations: exact statistical aggregations, string extraction to engineer new dimensions, and absolute vs mixed cell referencing to prevent catastrophic financial formula breaks when models are distributed across teams.</p>
+        </div>
+        <h2>Day 3 Learning Deliverables</h2>
+        <p>You will execute 25 real-world FMCG calculations across <span class="kbd">SKU_Master</span>, <span class="kbd">Primary_Sales</span>, and <span class="kbd">Benchmarks</span>, building an audit-proof Value Chain Margin Model.</p>
+      </div>
+
+      <!-- Slide 1: Basic Aggregations -->
+      <div class="slide-card" id="slide-1">
+        <span class="topic-tag">Sub-Topic 1: Numerical Summaries</span>
+        <h1>Aggregations: SUM, AVERAGE, MIN, MAX, COUNT & COUNTA</h1>
+        <p><strong>Definition:</strong> Core statistical formulas that scan tabular ranges to compute totals, central tendencies, boundaries, and populated record counts.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A retail cash drawer closing at midnight: counting total currency notes (<span class="kbd">COUNT</span>), totaling gross receipts (<span class="kbd">SUM</span>), calculating average basket spend (<span class="kbd">AVERAGE</span>), and noting the highest single bill of the day (<span class="kbd">MAX</span>).
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Commercial finance needs top-line summary numbers for the Q2 FY26 sales review: what was total primary revenue billed, what was the average invoice size, and what were the transaction bounds?
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 1 (Instructor Walkthrough): Primary Revenue & Order Metrics</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In a new summary area of <span class="kbd">Primary_Sales</span>, calculate Total Billed INR, Average Billed Cases, and Max Single Billed Value.</p>
+            <div class="code-snippet">
+=SUM(Q2:Q30729)<br>
+=AVERAGE(N2:N30729)<br>
+=MAX(Q2:Q30729)
+            </div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In cell U2, type label "Total Billed Revenue" and enter <span class="formula-tag">=SUM(Q2:Q30729)</span>.<br>2. In cell U3, enter <span class="formula-tag">=AVERAGE(N2:N30729)</span> to find the mean consignment volume (~180-220 cases).<br>3. In cell U4, enter <span class="formula-tag">=MAX(Q2:Q30729)</span> to find the peak invoice amount.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 2 (Learner Practice): Distributor Credit Terms Boundaries</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, calculate the <strong>MIN</strong>, <strong>MAX</strong>, and <strong>AVERAGE</strong> for Column J (<span class="kbd">credit_limit_lakhs</span>) and Column K (<span class="kbd">credit_days_terms</span>).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=MIN(J2:J801) is ₹5.0L, =MAX(J2:J801) is ₹115.7L, =AVERAGE(J2:J801) is ₹17.34L. Credit days range between 15 and 45 days with an average of 28.6 days.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 3 (Learner Practice): Record Verification using COUNT vs COUNTA</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Secondary_Sales</span>, verify data completeness by applying <span class="kbd">COUNT</span> to Column L (<span class="kbd">secondary_cases</span>) and <span class="kbd">COUNTA</span> to Column A (<span class="kbd">secondary_date</span>) to verify populated transactions.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=COUNTA(A2:A38360) returns 38,359 rows. =COUNT(L2:L38360) confirms exactly how many numeric records exist after Day 1's \N cleaning.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Text Trimming & Casing -->
+      <div class="slide-card" id="slide-2">
+        <span class="topic-tag">Sub-Topic 2: Text Hygiene</span>
+        <h1>String Normalization: TRIM, PROPER, UPPER & LOWER</h1>
+        <p><strong>Definition:</strong> Text hygiene formulas that eliminate rogue leading, trailing, and repeated whitespace (<span class="kbd">TRIM</span>) and enforce consistent casing rules.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Ironing a wrinkled uniform: trimming off frayed loose threads and buttoning it cleanly before entering corporate inspection.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Upstream field app entries frequently insert accidental spaces (e.g., <span class="kbd">"Delhi "</span> or <span class="kbd">" modern trade"</span>). When lookup formulas match strings on Day 5, invisible spaces cause lookups to fail with #N/A errors.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 4 (Instructor Walkthrough): Purging Whitespace from Partner Names</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, create a cleaned distributor name column using <span class="kbd">TRIM</span> combined with <span class="kbd">PROPER</span> casing to fix mixed capitalization and rogue spaces.</p>
+            <div class="code-snippet">=PROPER(TRIM(B2))</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Insert a temporary column C in 'Distributors'. Name it 'clean_distributor_name'.<br>2. In C2, enter <span class="formula-tag">=PROPER(TRIM(B2))</span>.<br>3. Double-click fill handle to copy down to row 801.<br>4. Notice names like "sai & co." or "MODERN & CO." become "Sai & Co." and "Modern & Co." cleanly.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 5 (Learner Practice): Standardizing Zone Codes to UPPER</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, create a standardized zone code column ensuring all entries are strictly in <span class="kbd">UPPER</span> case and trimmed of accidental trailing spaces.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=UPPER(TRIM(G2)) ensures values like "north", " North ", and "North" all normalize to "NORTH".</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 6 (Learner Practice): Length Audit using LEN</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, use <span class="kbd">LEN</span> on Column A (<span class="kbd">distributor_code</span>). Confirm that every single code is exactly 12 characters long (e.g., `BF-DST-00001`).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>In an audit column, enter =LEN(A2). Copy down. Apply =MIN and =MAX or filter. All codes are verified as exactly 12 characters.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Text Slicing -->
+      <div class="slide-card" id="slide-3">
+        <span class="topic-tag">Sub-Topic 3: Parsing Dimensions</span>
+        <h1>Text Slicing: LEFT, RIGHT, MID & Substring Extraction</h1>
+        <p><strong>Definition:</strong> Functions that extract a targeted sequence of characters from the start (<span class="kbd">LEFT</span>), end (<span class="kbd">RIGHT</span>), or middle (<span class="kbd">MID</span>) of a text string.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Slicing an Indian PIN code (e.g., 482001): the first 2 digits tell the Postal Zone/State (48 = MP), and the last 3 digits pinpoint the local post office delivery beat.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL SKU codes encapsulate valuable dimension hierarchy: `BF-BIS-001` contains Company prefix (`BF`), Category code (`BIS`), and Sequence (`001`). Analysts need the 3-letter category tag without relying on external lookups.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 7 (Instructor Walkthrough): Extracting Category Codes via MID</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, extract the 3-character category abbreviation (`BIS`, `SNK`, `BEV`, `HEA`) from Column A (<span class="kbd">sku_code</span>).</p>
+            <div class="code-snippet">=MID(A2, 4, 3)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In SKU_Master, add column 'category_abbr' in cell L1.<br>2. In L2, enter <span class="formula-tag">=MID(A2, 4, 3)</span>.<br>3. For "BF-BIS-001", character 4 is 'B', length 3 grabs "BIS".<br>4. Fill down to row 23. You now have clean 3-letter category identifiers.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 8 (Learner Practice): Extracting Distributor Serial via RIGHT</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, extract the 5-digit sequential numeric ID from the end of Column A (<span class="kbd">distributor_code</span>, e.g., "00001" from "BF-DST-00001") using <span class="kbd">RIGHT</span>.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=RIGHT(A2, 5) extracts the exact sequential account number ("00001", "00002", etc.).</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 9 (Learner Practice): Company Brand Ownership via LEFT</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, extract the 2-character corporate origin prefix from <span class="kbd">sku_code</span> using <span class="kbd">LEFT</span> to verify whether any non-"BF" records persist.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=LEFT(I2, 2) returns "BF" for all compliant records, validating our Day 1 data remediation.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Text Joining & Key Synthesis -->
+      <div class="slide-card" id="slide-4">
+        <span class="topic-tag">Sub-Topic 4: Key Synthesis</span>
+        <h1>Concatenation: Dynamic String Joining (&amp;, TEXTJOIN)</h1>
+        <p><strong>Definition:</strong> Merging multiple distinct cell values, static characters, and delimiters into a single unified text string.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Printing an airline luggage tag: combining Flight Number + Airport Code + Passenger Surname onto a single barcode slip.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> In secondary distribution, city names repeat across states (e.g., Bilaspur in CG vs HP). We must synthesize a foolproof composite key combining <span class="kbd">distributor_code</span> and <span class="kbd">sku_code</span> to track transaction uniqueness.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 10 (Instructor Walkthrough): Composite Primary Key Generation</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, create a unique composite invoice-line key combining <span class="kbd">distributor_code</span>, <span class="kbd">sku_code</span>, and <span class="kbd">month_year</span> using the ampersand (<span class="kbd">&amp;</span>) operator.</p>
+            <div class="code-snippet">=C2 &amp; "_" &amp; I2 &amp; "_" &amp; B2</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Primary_Sales column T, header: 'composite_key'.<br>2. In T2 enter: <span class="formula-tag">=C2 & "_" & I2 & "_" & B2</span>.<br>3. Result: "BF-DST-00001_BF-BIS-005_Apr-25".<br>4. This forms a unique multi-attribute key for granular lookups.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 11 (Learner Practice): Dynamic Executive Product Labels</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, generate an executive shelf display string formatted as: <em>"Marie Gold 200g (Biscuits) - MRP ₹35"</em> by concatenating Columns B, C, and F.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=B2 & " (" & C2 & ") - MRP ₹" & F2 produces clean, customer-facing product title tags.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 12 (Learner Practice): Combining Geographic Dimensions via TEXTJOIN</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, create a consolidated location address tag using <span class="kbd">TEXTJOIN</span> with a hyphen delimiter (" - ") to combine City, State, and Zone.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>=TEXTJOIN(" - ", TRUE, C2, D2, F2) produces strings like "Delhi - Delhi - North".</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: Relative vs Absolute Referencing -->
+      <div class="slide-card" id="slide-5">
+        <span class="topic-tag">Sub-Topic 5: Referencing Mechanics</span>
+        <h1>Relative ($A1$) vs Absolute ($\$A\$1$) Cell Referencing</h1>
+        <p><strong>Definition:</strong> Relative references change dynamically when dragged across rows/columns. Absolute references use dollar signs (<span class="kbd">$</span>) to permanently lock specific row and column coordinates.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> Relative: "Take a step to the table next to you." Absolute: "Walk to GPS coordinate 23.1815° N, 79.9864° E, regardless of where you currently stand."
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL is running a corporate supply chain fuel surcharge modeling exercise. An analyst adds an 8.5% freight surcharge stored in cell <span class="kbd">Z1</span>. If the reference is not locked as <span class="kbd">$Z$1</span>, dragging down results in #VALUE! errors and zeros.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 13 (Instructor Walkthrough): Applying a Locked Central GST Rate</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Place a corporate FMCG GST tax rate of <strong>18%</strong> in a separate cell (<span class="kbd">Z1</span>). In <span class="kbd">Primary_Sales</span>, calculate the Gross Billed Value including GST using an absolute reference to <span class="kbd">$Z$1</span>.</p>
+            <div class="code-snippet">=Q2 * (1 + $Z$1)</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Type `0.18` in cell Z1 and label it "Corporate GST".<br>2. In cell U2 (Gross Value with GST), type: <span class="formula-tag">=Q2 * (1 + $Z$1)</span>.<br>3. Copy U2 down to U10.<br>4. Notice Q2 changes relatively to Q3, Q4, etc., while <span class="kbd">$Z$1</span> stays fixed on the tax rate.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 14 (Learner Practice): National Volume Contribution %</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, calculate each SKU's COGS as a percentage of the total portfolio COGS using an absolute reference to the sum cell.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>In G24 enter =SUM(G2:G23). In H2 enter =G2/$G$24. Drag down. Each SKU displays its percentage share of total portfolio production cost.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 15 (Learner Practice): Distributor Credit Utilization Index</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Distributors</span>, calculate the ratio of each distributor's credit limit against the National Maximum Credit Limit (stored in a locked KPI cell).</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Store =MAX(J2:J801) in cell N1. In column O, calculate =J2/$N$1 to show relative scale against the top distributor.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Mixed References -->
+      <div class="slide-card" id="slide-6">
+        <span class="topic-tag">Sub-Topic 6: 2D Modeling</span>
+        <h1>Mixed References: Row Locks ($A\$1$) vs Column Locks ($\$A1$)</h1>
+        <p><strong>Definition:</strong> Locking either only the column coordinate ($A1) or only the row coordinate (A$1), enabling formulas to be copied simultaneously both horizontally and vertically.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A multiplication table grid from elementary school: you multiply the row header along the top by the column header down the side.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> HUL Commercial Strategy is planning tiered volume discounts (3%, 5%, 8%, 10%) across multiple case quantity thresholds. Instead of building 4 separate formulas, an analyst must write one mixed-reference formula that spans the entire 2D matrix.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 16 (Instructor Walkthrough): Building a 2D Price Simulation Grid</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>Construct a 2D matrix on a new sheet where Column A lists SKU Billing Prices and Row 1 lists discount tiers (0.95, 0.90, 0.85). Calculate discounted net prices using a single mixed formula.</p>
+            <div class="code-snippet">=$A2 * B$1</div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In Column A (A2:A23), link billing prices from SKU_Master.<br>2. In Row 1 (B1:D1), place discount multipliers 0.95, 0.90, 0.85.<br>3. In cell B2, enter <span class="formula-tag">=$A2 * B$1</span>.<br>4. Drag B2 across to D2, then double-click down to row 23.<br>5. Inspect: Column A stays locked horizontally, Row 1 stays locked vertically.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 17 (Learner Practice): Inflation Escalation Grid</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Create a 2D matrix modeling raw material COGS inflation across 3 fiscal years (+4%, +7%, +10%) where COGS is column-locked in $A and inflation years are row-locked in Row 1.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Formula in B2: =$A2 * (1 + B$1). Drag across 3 years and down all 22 SKUs.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 18 (Learner Practice): Multi-Tier Channel Markup Matrix</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Model distributor billing prices across three channel commission schemes (General Trade, Modern Trade, Institutional) using a single mixed-reference formula.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Formula: =$A2 * (1 + B$1) where column A contains base factory cost and row 1 holds channel markups.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Sheet Linking & Margins -->
+      <div class="slide-card" id="slide-7">
+        <span class="topic-tag">Sub-Topic 7: Inter-Sheet Financials</span>
+        <h1>Inter-Sheet Linking & FMCG Value Chain Economics</h1>
+        <p><strong>Definition:</strong> Writing cross-sheet formula references syntaxed as <span class="kbd">SheetName!CellReference</span> to model financial flow between master dimensions and transactional ledgers.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> A bank branch balancing its daily ledger by linking transactions directly to the central reserve bank's master base rate file.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> How is gross profit split along the consumer supply chain? We must calculate HUL's Gross Margin, the Distributor's Margin, and the Retailer's Margin for all 22 products directly inside <span class="kbd">SKU_Master</span>.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 19 (Instructor Walkthrough): Deconstructing the FMCG Value Chain</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, calculate: (1) HUL Gross Margin per unit (<span class="kbd">billing_price - cogs</span>), (2) Distributor Margin (<span class="kbd">secondary_price - billing_price</span>), and (3) Retailer Margin (<span class="kbd">mrp - secondary_price</span>).</p>
+            <div class="code-snippet">
+HUL Gross Margin: =H2 - G2<br>
+Distributor Margin: =I2 - H2<br>
+Retailer Margin: =F2 - I2
+            </div>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. In SKU_Master, add columns L, M, N with headers: 'hul_margin_inr', 'dist_margin_inr', 'retailer_margin_inr'.<br>2. For Marie Gold 200g (Row 2): Billing Price = 19.25, COGS = 19.00 -> HUL Margin = ₹0.25.<br>3. Secondary Price = 24.50 -> Distributor Margin = ₹5.25.<br>4. MRP = 35.00 -> Retailer Margin = ₹10.50.<br>5. Copy formulas down all 22 SKUs.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 20 (Learner Practice): Percentage Retailer Margin on MRP</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, compute Retailer Margin as an exact percentage of MRP: <span class="kbd">(mrp - secondary_price) / mrp</span>. Format with 1 decimal place.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Formula: =(F2 - I2) / F2. Marie Gold 200g yields a 30.0% retailer margin, a standard FMCG kirana incentive.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 21 (Learner Practice): Pulling Benchmark Comparison via Sheet Linking</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>In <span class="kbd">Primary_Sales</span>, create a column that calculates Payment Delay Variance: <span class="kbd">actual_payment_days - credit_days_terms</span>. Flag how many days an invoice is overdue.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Formula in Column T: =S2 - R2. Positive numbers represent overdue credit days; negative numbers indicate early payments.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 8: Auditing & Dependency Checks -->
+      <div class="slide-card" id="slide-8">
+        <span class="topic-tag">Sub-Topic 8: Formula Auditing</span>
+        <h1>Formula Auditing: Trace Precedents & Error Trapping</h1>
+        <p><strong>Definition:</strong> Using visual tracer arrows and auditing tools to reveal the exact source inputs (Precedents) and downstream outputs (Dependents) of financial calculations.</p>
+        <div class="analogy-box">
+          <strong>Non-Technical Analogy:</strong> An electrical wiring schematic: tracing a dead ceiling light switch back through the junction box directly to the blown circuit breaker.
+        </div>
+        <div class="meta-box">
+          <strong>Business Problem to Solve:</strong> Before presenting commercial models to the CFO, every calculation must be audited to ensure zero circular references, zero broken links, and full documentation of formula lineage.
+        </div>
+        <div class="task-container">
+          <div class="task-card demo">
+            <div class="task-title">
+              <span>Task 22 (Instructor Walkthrough): Tracing Value Chain Precedents</span>
+              <span class="task-tag instructor">I Do</span>
+            </div>
+            <p>In <span class="kbd">SKU_Master</span>, select Retailer Margin (cell N2). Use <strong>Trace Precedents</strong> (<span class="kbd">Alt + M + P</span>) to graphically illustrate the pricing flow, then clear arrows.</p>
+            <details>
+              <summary>View Step-by-Step Walkthrough</summary>
+              <p>1. Select cell N2.<br>2. Navigate to Formulas tab -> Click <strong>Trace Precedents</strong>.<br>3. Blue arrows trace back to cell F2 (mrp) and cell I2 (secondary_price).<br>4. Click <strong>Remove Arrows</strong> (Alt + M + A + A) to clear the audit canvas.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 23 (Learner Practice): Tracing Downstream Dependents</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Select cell H2 (<span class="kbd">billing_price_per_unit</span>). Use <strong>Trace Dependents</strong> (<span class="kbd">Alt + M + D</span>) to reveal every calculation relying on this unit price.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Tracer arrows highlight HUL Gross Margin, Distributor Margin, and any external pricing grids built on this cell.</p>
+            </details>
+          </div>
+
+          <div class="task-card learner">
+            <div class="task-title">
+              <span>Task 24 (Learner Practice): Evaluating Formulas Step-by-Step</span>
+              <span class="task-tag independent">You Do</span>
+            </div>
+            <p>Use the <strong>Evaluate Formula</strong> tool (<span class="kbd">Alt + M + V</span>) on a compound margin formula to step through its intermediate calculations one by one.</p>
+            <details>
+              <summary>Expected Solution</summary>
+              <p>Formulas Tab -> Evaluate Formula -> Click 'Evaluate' to inspect each bracketed subtraction and division in sequence.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 9: Capstone Deliverable -->
+      <div class="slide-card" id="slide-9">
+        <span class="topic-tag">Capstone Verification</span>
+        <h1>Day 3 Capstone Deliverable: Value Chain Master Sheet</h1>
+        <div class="meta-box">
+          <strong>Task 25: Master FMCG Pricing Economics Sign-off</strong><br>
+          Validate the completion of Day 3's financial engineering model by verifying all 6 checkpoints below.
+        </div>
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px;">
+          <ul style="padding-left: 20px; line-height: 2.2;">
+            <li><strong>Audit Gate 1:</strong> All 22 SKUs in <span class="kbd">SKU_Master</span> have exact unit margins calculated for HUL, the Distributor, and the Retailer with zero hardcoded numbers.</li>
+            <li><strong>Audit Gate 2:</strong> Substring extraction in <span class="kbd">SKU_Master</span> accurately outputs 3-character category abbreviations using <span class="kbd">=MID()</span>.</li>
+            <li><strong>Audit Gate 3:</strong> Cleaned composite keys (<span class="kbd">distributor_code &amp; "_" &amp; sku_code</span>) are built in <span class="kbd">Primary_Sales</span> to prepare for relational joins.</li>
+            <li><strong>Audit Gate 4:</strong> Corporate GST and tax scenario modeling utilizes absolute references (<span class="kbd">$Z$1</span>) without formula drift.</li>
+            <li><strong>Audit Gate 5:</strong> Payment Delay Variance (<span class="kbd">actual_payment_days - credit_days_terms</span>) is calculated across all 30,728 transaction rows in <span class="kbd">Primary_Sales</span>.</li>
+            <li><strong>Audit Gate 6:</strong> Workbook formulas pass the Trace Precedents audit with zero #DIV/0!, #VALUE!, or circular reference warnings.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <button class="btn btn-secondary" onclick="prevSlide()">&#8592; Previous</button>
+    <div style="font-size: 0.85rem; color: var(--text-muted);" id="slideIndicator">Module 1 of 10</div>
+    <button class="btn" onclick="nextSlide()">Next &#8594;</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const navItems = document.querySelectorAll('.nav-item');
+    const indicator = document.getElementById('slideIndicator');
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      navItems[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      navItems[currentSlide].classList.add('active');
+      indicator.innerText = `Module ${currentSlide + 1} of ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>
